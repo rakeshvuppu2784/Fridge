@@ -292,7 +292,7 @@
   const INTER_EVERY = 10 * 60e3, INTER_FOR = 30e3, CONFETTI_FOR = 90e3;
   const DATA_EVERY = 60e3, WX_EVERY = 15 * 60e3, PHOTO_EVERY = 60e3, RELOAD_EVERY = 6 * 3600e3;
   const GOLD = '#F2B84F';
-  const BUILD = 'desk-v2-20261125-tick1';   // bump on every release: tablets reload themselves when this changes
+  const BUILD = 'desk-v2-20261211-nobday';   // bump on every release: tablets reload themselves when this changes
 
   // ---------- Config from URL, remembered on device ----------
   const qs = new URLSearchParams(location.search);
@@ -335,14 +335,16 @@
   // how far ahead each level shows: P1 30 days, P2 10 days, P3 5 days
   const CD_WINDOW = { 1: 30, 2: 10, 3: 5 };
   const cdShow = c => c.days >= 0 && c.days <= (CD_WINDOW[c.pri ?? 3] ?? 5);
+  const BDAY_RE = /\b(birthday|bday)\b/i;
   function normalize(d) {
     if (!d) return d;
     const ev = e => ({ ...e, pri: prioOf(e.title), title: stripPrio(e.title) });
+    const noBday = t => !BDAY_RE.test(t || '');   // birthdays hidden on the desk panel (11 Dec 2026)
     return {
       ...d,
-      today: (d.today || []).map(ev),
-      tomorrow: (d.tomorrow || []).map(ev),
-      countdowns: (d.countdowns || []).map(c => ({ ...c, pri: prioOf(c.label), label: stripPrio(c.label) })),
+      today: (d.today || []).filter(e => noBday(e.title)).map(ev),
+      tomorrow: (d.tomorrow || []).filter(e => noBday(e.title)).map(ev),
+      countdowns: (d.countdowns || []).filter(c => noBday(c.label)).map(c => ({ ...c, pri: prioOf(c.label), label: stripPrio(c.label) })),
     };
   }
   const PALETTE = ['#9CC4FF', '#A6E0C6', '#D7B4F0', '#F5A08F', '#E8D36B', '#8FD0E0'];
