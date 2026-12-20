@@ -954,34 +954,42 @@ function gym_(ss, now) {
 }
 
 // Deliveries today: "Out for delivery" mails received today (any shop; Amazon subjects carry the item name),
-// minus items whose "Delivered" mail has since arrived. Cached 10 min. Needs Gmail permission (run testDeliveries once).
+// minus items whose "Delivered" mail has since arrived. Cached 10 min. Needs Gmail permission (granted 20 Dec 2026).
 function deliveries_() {
   const cache = CacheService.getScriptCache(), hit = cache.get('deliveries');
   if (hit) return JSON.parse(hit);
   let out = [];
-  try {
-    const tz = Session.getScriptTimeZone(), today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
-    const item = function (subj) { const m = /["\u201C\u201D]([^"\u201C\u201D]+)["\u201C\u201D]/.exec(subj); return (m ? m[1] : subj).replace(/\.{3}|\u2026/g, '').trim(); };
-    const shop = function (from) { const m = /@([a-z0-9-]+)\./i.exec(from); return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) : ''; };
-    const msgs = [];
-    GmailApp.search('newer_than:2d subject:("out for delivery" OR "arriving today" OR delivered)', 0, 40).forEach(function (th) {
-      th.getMessages().forEach(function (m) {
-        if (Utilities.formatDate(m.getDate(), tz, 'yyyy-MM-dd') !== today) return;
-        const s = m.getSubject();
-        const kind = /^\s*delivered\b/i.test(s) ? 'done' : /out for delivery|arriving today/i.test(s) ? 'out' : '';
-        if (kind) msgs.push({ t: m.getDate().getTime(), kind: kind, item: item(s), shop: shop(m.getFrom()) });
-      });
-    });
-    msgs.sort(function (a, b) { return a.t - b.t; });
-    const open = {};
-    msgs.forEach(function (m) { const k = m.item.toLowerCase(); if (m.kind === 'out') open[k] = { shop: m.shop, item: m.item }; else delete open[k]; });
-    out = Object.keys(open).map(function (k) { return open[k]; }).slice(0, 6);
-  } catch (err) { console.warn('deliveries', err); out = []; }
+  try { out = deliveriesFor_(Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd')); }
+  catch (err) { console.warn('deliveries', err); out = []; }
   cache.put('deliveries', JSON.stringify(out), 600);
   return out;
 }
 
-function testDeliveries() {   // run once from the editor to grant Gmail access; logs what the panel would show
+// day = 'yyyy-MM-dd' (script time zone). Throws on Gmail errors, so testDeliveries shows them.
+function deliveriesFor_(day, until) {   // until (ms, optional): ignore mails after this time, to replay a past moment
+  const tz = Session.getScriptTimeZone();
+  const item = function (subj) { const m = /["\u201C\u201D]([^"\u201C\u201D]+)["\u201C\u201D]/.exec(subj); return (m ? m[1] : subj).replace(/\.{3}|\u2026/g, '').trim(); };
+  const shop = function (from) { const m = /@([a-z0-9-]+)\./i.exec(from); return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) : ''; };
+  const msgs = [];
+  GmailApp.search('newer_than:3d subject:("out for delivery" OR "arriving today" OR delivered)', 0, 50).forEach(function (th) {
+    th.getMessages().forEach(function (m) {
+      if (Utilities.formatDate(m.getDate(), tz, 'yyyy-MM-dd') !== day || (until && m.getDate().getTime() > until)) return;
+      const s = m.getSubject();
+      const kind = /^\s*delivered\b/i.test(s) ? 'done' : /out for delivery|arriving today/i.test(s) ? 'out' : '';
+      if (kind) msgs.push({ t: m.getDate().getTime(), kind: kind, item: item(s), shop: shop(m.getFrom()) });
+    });
+  });
+  msgs.sort(function (a, b) { return a.t - b.t; });
+  const open = {};
+  msgs.forEach(function (m) { const k = m.item.toLowerCase(); if (m.kind === 'out') open[k] = { shop: m.shop, item: m.item }; else delete open[k]; });
+  return Object.keys(open).map(function (k) { return open[k]; }).slice(0, 6);
+}
+
+function testDeliveries() {   // run from the editor: grants Gmail access and logs today's and yesterday's results (errors are not hidden)
   CacheService.getScriptCache().remove('deliveries');
-  Logger.log(JSON.stringify(deliveries_()));
+  const tz = Session.getScriptTimeZone(), d = function (n) { return Utilities.formatDate(new Date(Date.now() - n * 864e5), tz, 'yyyy-MM-dd'); };
+  Logger.log('matching threads (3 days): ' + GmailApp.search('newer_than:3d subject:("out for delivery" OR "arriving today" OR delivered)', 0, 50).length);
+  Logger.log('today ' + d(0) + ': ' + JSON.stringify(deliveriesFor_(d(0))));
+  Logger.log('yesterday ' + d(1) + ': ' + JSON.stringify(deliveriesFor_(d(1))));
+  Logger.log('yesterday as of 11:00: ' + JSON.stringify(deliveriesFor_(d(1), new Date(d(1) + 'T11:00:00+05:30').getTime())));
 }
