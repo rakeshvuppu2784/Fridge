@@ -95,6 +95,9 @@ function build_() {
     tasks: tasks_(today, tomorrow),
     due: due_(ss, today),                 // household due list (Due tab)
     tick: tick_(ss, today, tomorrow),     // everything the Pad's tick-off sheet can mark done, with ids
+    family: familyTime_(ss, now),         // hours all four were home together, last 7 days (PresenceLog tab)
+    gym: gym_(ss, now),                   // gym.html taps, last 14 days (GymLog tab)
+    deliveries: deliveries_(),            // today's out-for-delivery mails (Gmail)
   };
 }
 
@@ -673,6 +676,7 @@ function presence_(e) {
     if (event === 'clear') { if (r > 0) sh.getRange(r + 1, 1, 1, 4).clearContent(); }
     else if (r > 0) sh.getRange(r + 1, 1, 1, 4).setValues([[person, place, event, new Date()]]);
     else sh.appendRow([person, place, event, new Date()]);
+    logPresence_(ss, person, place, event);   // history for the family-time ring
   } finally { lock.releaseLock(); }
   CacheService.getScriptCache().remove('payload');
   return json_({ ok: true, person: person, place: place, event: event });
@@ -737,6 +741,7 @@ function workoutSet_(e) {
     };
     put('workout', title);
     put('workout_synced', new Date());
+    logGym_(ss, title);   // gym days for the panel's 14-day ring
     return json_({ ok: true, workout: title });
   } finally {
     lock.releaseLock();
@@ -870,4 +875,113 @@ function done_(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+
+// ---------- Desk panel extras (20 Dec 2026): family time, gym days, deliveries ----------
+// PresenceLog tab: one row per accepted presence change (Time | Person | Place | Event), kept 30 days.
+// Used only to count family time; the Presence tab still holds each person's latest state.
+const FAMILY = ['Rakesh', 'Sujatha', 'Rhea', 'Lakshita'];   // all four must be at Home at the same time to count
+const FAMILY_WAKE = [7, 23];          // only waking hours count (07:00-23:00), so sleeping at home is not "family time"
+const FAMILY_GOAL_H = 40;             // default weekly goal; override with a Settings row "family_goal_h"
+
+function presenceLogSheet_(ss) {
+  let sh = ss.getSheetByName('PresenceLog');
+  if (!sh) {
+    sh = ss.insertSheet('PresenceLog'); sh.appendRow(['Time', 'Person', 'Place', 'Event']); sh.setFrozenRows(1);
+    presenceList_(ss).forEach(function (p) { sh.appendRow([p.at ? new Date(p.at) : new Date(), p.who, p.place, p.event]); });   // seed with everyone's current state
+  }
+  return sh;
+}
+
+function logPresence_(ss, person, place, event) {
+  try {
+    const sh = presenceLogSheet_(ss);
+    sh.appendRow([new Date(), person, place || '', event]);
+    if (sh.getLastRow() > 400) {   // trim rows older than 30 days
+      const t = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues(), cut = Date.now() - 30 * 864e5;
+      let n = 0; while (n < t.length && t[n][0] instanceof Date && t[n][0].getTime() < cut) n++;
+      if (n > 0) sh.deleteRows(2, n);
+    }
+  } catch (err) { console.warn('presence log', err); }
+}
+
+// Hours in the last 7 days when all four were at Home at the same time, waking hours only.
+function familyTime_(ss, now) {
+  const sh = presenceLogSheet_(ss);
+  if (sh.getLastRow() < 2) return null;
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues()
+    .filter(function (r) { return r[0] instanceof Date && r[1]; })
+    .map(function (r) { return { t: r[0].getTime(), who: String(r[1]).toLowerCase(), home: String(r[3]) === 'arrive' && /^home$/i.test(String(r[2]).trim()) }; })
+    .sort(function (a, b) { return a.t - b.t; });
+  const end = now.getTime(), start = end - 7 * 864e5, names = FAMILY.map(function (n) { return n.toLowerCase(); });
+  const state = {}; names.forEach(function (n) { state[n] = false; });
+  const ev = [];
+  rows.forEach(function (r) { if (names.indexOf(r.who) < 0) return; if (r.t <= start) state[r.who] = r.home; else if (r.t < end) ev.push(r); });
+  const tz = Session.getScriptTimeZone();
+  const wake = function (a, b) {   // waking milliseconds inside [a, b)
+    let ms = 0, d = new Date(Utilities.formatDate(new Date(a), tz, "yyyy-MM-dd'T'00:00:00") + Utilities.formatDate(new Date(a), tz, 'XXX'));
+    for (; d.getTime() < b; d = new Date(d.getTime() + 864e5)) {
+      const w0 = d.getTime() + FAMILY_WAKE[0] * 3600e3, w1 = d.getTime() + FAMILY_WAKE[1] * 3600e3;
+      ms += Math.max(0, Math.min(b, w1) - Math.max(a, w0));
+    }
+    return ms;
+  };
+  let ms = 0, t = start;
+  const together = function () { return names.every(function (n) { return state[n]; }); };
+  ev.forEach(function (e) { if (together()) ms += wake(t, e.t); state[e.who] = e.home; t = e.t; });
+  if (together()) ms += wake(t, end);
+  const g = parseFloat(setting_(ss, 'family_goal_h'));
+  return { h: Math.round(ms / 360e3) / 10, goal: g > 0 ? g : FAMILY_GOAL_H, since: rows.length ? Math.max(rows[0].t, start) : start };
+}
+
+// GymLog tab: one row per gym.html tap (Time | Next session). Returns the last 14 days of session times.
+function logGym_(ss, title) {
+  try {
+    let sh = ss.getSheetByName('GymLog');
+    if (!sh) { sh = ss.insertSheet('GymLog'); sh.appendRow(['Time', 'Next session']); sh.setFrozenRows(1); }
+    sh.appendRow([new Date(), title]);
+  } catch (err) { console.warn('gym log', err); }
+}
+
+function gym_(ss, now) {
+  const sh = ss.getSheetByName('GymLog');
+  if (!sh || sh.getLastRow() < 2) return [];
+  const from = now.getTime() - 15 * 864e5;
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues()
+    .map(function (r) { return r[0] instanceof Date ? r[0].getTime() : 0; })
+    .filter(function (t) { return t > from; });
+}
+
+// Deliveries today: "Out for delivery" mails received today (any shop; Amazon subjects carry the item name),
+// minus items whose "Delivered" mail has since arrived. Cached 10 min. Needs Gmail permission (run testDeliveries once).
+function deliveries_() {
+  const cache = CacheService.getScriptCache(), hit = cache.get('deliveries');
+  if (hit) return JSON.parse(hit);
+  let out = [];
+  try {
+    const tz = Session.getScriptTimeZone(), today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+    const item = function (subj) { const m = /["\u201C\u201D]([^"\u201C\u201D]+)["\u201C\u201D]/.exec(subj); return (m ? m[1] : subj).replace(/\.{3}|\u2026/g, '').trim(); };
+    const shop = function (from) { const m = /@([a-z0-9-]+)\./i.exec(from); return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) : ''; };
+    const msgs = [];
+    GmailApp.search('newer_than:2d subject:("out for delivery" OR "arriving today" OR delivered)', 0, 40).forEach(function (th) {
+      th.getMessages().forEach(function (m) {
+        if (Utilities.formatDate(m.getDate(), tz, 'yyyy-MM-dd') !== today) return;
+        const s = m.getSubject();
+        const kind = /^\s*delivered\b/i.test(s) ? 'done' : /out for delivery|arriving today/i.test(s) ? 'out' : '';
+        if (kind) msgs.push({ t: m.getDate().getTime(), kind: kind, item: item(s), shop: shop(m.getFrom()) });
+      });
+    });
+    msgs.sort(function (a, b) { return a.t - b.t; });
+    const open = {};
+    msgs.forEach(function (m) { const k = m.item.toLowerCase(); if (m.kind === 'out') open[k] = { shop: m.shop, item: m.item }; else delete open[k]; });
+    out = Object.keys(open).map(function (k) { return open[k]; }).slice(0, 6);
+  } catch (err) { console.warn('deliveries', err); out = []; }
+  cache.put('deliveries', JSON.stringify(out), 600);
+  return out;
+}
+
+function testDeliveries() {   // run once from the editor to grant Gmail access; logs what the panel would show
+  CacheService.getScriptCache().remove('deliveries');
+  Logger.log(JSON.stringify(deliveries_()));
 }

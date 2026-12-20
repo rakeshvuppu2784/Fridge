@@ -178,12 +178,23 @@
   .clock { font-size: calc(var(--u)*12.5); }
   .date { font-size: calc(var(--u)*2.2); }
   /* long-range goals: calm tiles under the date (soft teal / lavender, never gold or red); absolutely placed so nothing else moves */
-  .goals { position: absolute; left: 0; top: calc(100% + var(--u)*2.4); display: flex; gap: calc(var(--u)*1.4); }
+  .goals { position: absolute; left: 0; top: calc(100% + var(--u)*2.4); display: grid; grid-template-columns: auto auto; justify-items: start; gap: calc(var(--u)*1.4); }   /* two tiles a row: the family-time tile wraps under SSC, clear of the family grid */
   .goals:empty { display: none; }
   .gl { display: flex; align-items: center; gap: calc(var(--u)*1.3); padding: calc(var(--u)*.9) calc(var(--u)*2.2) calc(var(--u)*.9) calc(var(--u)*.9); border-radius: calc(var(--u)*4); background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
   .gl .gr { position: relative; width: calc(var(--u)*6.4); height: calc(var(--u)*6.4); flex: none; }
   .gl .gr svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
   .gl .gk { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--u)*1.55); font-weight: 600; letter-spacing: .06em; }
+  .gl.fm .gk { font-size: calc(var(--u)*2.6); letter-spacing: 0; }   /* family-time ring: hours all four were home together, rolling 7 days */
+  .gl .gn small { font-size: .55em; margin-left: .08em; color: var(--dim); }
+  /* date line extras: deliveries today, panel health dot (only when something is wrong) */
+  .date .dl { margin-left: calc(var(--u)*1.6); color: var(--cream); }
+  .date .hdot { display: inline-block; width: calc(var(--u)*1.5); height: calc(var(--u)*1.5); border-radius: 50%; margin-left: calc(var(--u)*1.4); vertical-align: middle; position: relative; top: -.08em; }
+  .date .hdot.stale { background: #F2B84F; } .date .hdot.off { background: #E5534B; box-shadow: 0 0 0 3px rgba(229,83,75,.25); }
+  /* gym: last 14 days as lit segments around the exercise picture (only sessions done are drawn) */
+  .wo1 { position: relative; }
+  .wo1:has(.gym) { background: none; box-shadow: none; opacity: 1; }
+  .wo1:has(.gym) img { position: absolute; left: 13%; top: 13%; width: 74%; height: 74%; opacity: .85; box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
+  .wo1 .gym { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .gl .gn { font-family: var(--serif); font-variation-settings: 'opsz' 48; font-weight: 400; font-size: calc(var(--u)*4.4); line-height: 1; }
   .we { font-size: 46px; }
   .wd { font-size: calc(var(--u)*8.5); }
@@ -292,7 +303,7 @@
   const INTER_EVERY = 10 * 60e3, INTER_FOR = 30e3, CONFETTI_FOR = 90e3;
   const DATA_EVERY = 60e3, WX_EVERY = 15 * 60e3, PHOTO_EVERY = 60e3, RELOAD_EVERY = 6 * 3600e3;
   const GOLD = '#F2B84F';
-  const BUILD = 'desk-v2-20261212-bdayback';   // bump on every release: tablets reload themselves when this changes
+  const BUILD = 'desk-v2-20261220-fam4';   // bump on every release: tablets reload themselves when this changes
 
   // ---------- Config from URL, remembered on device ----------
   const qs = new URLSearchParams(location.search);
@@ -450,6 +461,9 @@
       tick: [{ k: 'task', id: 't1', text: 'Pay internet bill', g: 'Today' }, { k: 'task', id: 't2', text: 'Gas cylinder booking', g: 'Tomorrow' }, { k: 'list', id: 'r5', text: 'Curd', g: 'Shopping' }, { k: 'list', id: 'r6', text: 'Bananas', g: 'Shopping' }, { k: 'due', id: '2', text: 'Gas cylinder', g: 'Due', wn: 'today' }, { k: 'due', id: '3', text: 'RO filter', g: 'Due', wn: 'in 2 days' }],
       countdowns: [{ label: 'Diwali', days: 1 }, { label: '! Rhea · NSEC', days: 15 }, { label: 'Lucky · NSEJS', days: 15 }],
       message: 'Proud of you, champ!', pack: 'Hall ticket', meals: { today: { breakfast: 'Idli', lunch: 'Lemon rice', dinner: 'Dal, rice, beans fry', prep: 'Soak rajma tonight' }, tomorrow: null }, photos: qs.get('photos') ? [{ id: 'demo-a', w: 1200, h: 1600, t: '2017-02' }, { id: 'demo-b', w: 1600, h: 1200, t: '2019-11-08' }, { id: 'demo-c', w: 1200, h: 1600, t: '2021-05' }, { id: 'demo-d', w: 1600, h: 1200, t: '2023-08' }] : [], workout: { title: qs.get('wo') ? 'Day ' + qs.get('wo') : 'Hack Squat + Chest/Back' },
+      family: { h: +(qs.get('famh') || 23), goal: 40 },
+      gym: [0, 1, 3, 4, 6, 8, 9, 12].map(n => base.getTime() - n * 864e5 + 7 * 3600e3),
+      deliveries: qs.get('dl') === '0' ? [] : qs.get('dl') === '1' ? [{ shop: 'Amazon', item: 'eSUN PLA Basic Filament' }] : [{ shop: 'Amazon', item: 'eSUN PLA Basic Filament' }, { shop: 'Amazon', item: 'ArtRIght Multipurpose' }],
       presence: qs.get('fam') ? [{ who: 'Rakesh', place: 'Office', event: 'arrive', at: base.getTime() + 9.4 * 3600e3 }, (qs.get('drive') ? { who: 'Sujatha', place: 'Driving', event: 'arrive', at: Date.now() - 12 * 60e3 } : { who: 'Sujatha', place: 'Home', event: 'arrive', at: base.getTime() + 8 * 3600e3 }), { who: 'Rhea', place: 'Allen', event: 'arrive', at: base.getTime() + 10 * 3600e3 }, { who: 'Lakshita', place: 'School', event: 'leave', at: Date.now() - 20 * 60e3 }] : [],
     };
   }
@@ -710,7 +724,7 @@
     // workout: only the day's first exercise (the engine lift), as one chip-sized picture at the end of the reminder row; the upper-body accessories are not shown.
     // Falls back to the one-line title in its own row when the day is unknown.
     const w = data.workout, first = workoutIds(w)[0];
-    const exHtml = first ? `<div class="wo1"><img src="img/ex/${String(first).replace(/[^\w-]/g, '')}.png?v=${EX_V}" alt="" draggable="false" onerror="this.parentNode.remove()"></div>` : '';
+    const exHtml = first ? `<div class="wo1"><img src="img/ex/${String(first).replace(/[^\w-]/g, '')}.png?v=${EX_V}" alt="" draggable="false" onerror="this.parentNode.remove()">${gymRing()}</div>` : '';
     const woHtml = !first && w && w.title ? `${svgIc('dumbbell', 31, 'var(--dim)')}<span class="wt">${esc(w.title)}</span>` : '';
     wo.classList.remove('ex');
     const chipsHtml = shown.map(chipHtml).join('') + (hid ? `<span class="chip more"><span class="ct">+${hid}</span></span>` : '') + exHtml;
@@ -1023,6 +1037,7 @@
   function render() {
     const nowD = clockNow(), nowMs = nowD.getTime(), night = isNight();
     $('#stage').classList.toggle('night', night);
+    paintHead(nowD);
     if (WXO) wx = { temp: 31, at: Date.now(), ...(wx || {}), ...WXO };
     renderSky();
     if (data) {
@@ -1077,12 +1092,51 @@
     }).join('');
   }
 
+  // family time: hours in the last 7 days when all four were at Home together, waking hours only (backend: family {h, goal}). Ring fills toward the goal.
+  function familyHtml() {
+    const f = data && data.family; if (!f || f.h == null || !(f.goal > 0)) return '';
+    const R = 27, C = 2 * Math.PI * R, p = Math.min(1, f.h / f.goal), c = '#F4C7A1';
+    return `<div class="gl fm"><div class="gr"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="${hexA(c, .22)}" stroke-width="6"></circle>` +
+      (p > .01 ? `<circle cx="32" cy="32" r="${R}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}"></circle>` : '') +
+      `</svg><span class="gk">🏠</span></div><span class="gn tn">${Math.round(f.h)}<small>h</small></span></div>`;
+  }
+  // deliveries: Amazon (and any shop) "Out for delivery" mails today, minus ones already "Delivered". One item shows its short name; more show a count.
+  function deliveriesHtml() {
+    const d = (data && data.deliveries) || []; if (!d.length) return '';
+    return `<span class="dl">📦 ${d.length === 1 ? esc(cut(String(d[0].item || d[0].shop || ''), 2)) : d.length}</span>`;
+  }
+  // panel health: nothing when fine; amber dot when data is over 10 min old, red when over 30 min or the tablet is offline
+  function healthHtml() {
+    if (DEMO && !qs.get('health')) return '';
+    const age = DEMO ? (+qs.get('health') || 0) * 60e3 : (lastOk ? Date.now() - lastOk : Infinity);
+    const off = age > 30 * 60e3 || (navigator.onLine === false);
+    return off ? '<i class="hdot off"></i>' : age > 10 * 60e3 ? '<i class="hdot stale"></i>' : '';
+  }
+  // gym: one segment per day for the last 14 days, lit only on days with a session (gym.html taps), so a gap is just empty space
+  function gymRing() {
+    const g = (data && data.gym) || []; if (!g.length) return '';
+    const d0 = new Date(clockNow()); d0.setHours(0, 0, 0, 0);
+    const lit = new Set(g.map(t => Math.round((d0 - new Date(t).setHours(0, 0, 0, 0)) / 864e5)).filter(n => n >= 0 && n < 14));
+    if (!lit.size) return '';
+    const N = 14, R = 31, seg = 360 / N, gap = 7;
+    const arc = i => {   // day 0 (today) at 12 o'clock, older days running anticlockwise
+      const a0 = (-90 - i * seg - seg / 2 + gap / 2) * Math.PI / 180, a1 = (-90 - i * seg + seg / 2 - gap / 2) * Math.PI / 180;
+      return `<path d="M${(34 + R * Math.cos(a0)).toFixed(2)} ${(34 + R * Math.sin(a0)).toFixed(2)} A${R} ${R} 0 0 1 ${(34 + R * Math.cos(a1)).toFixed(2)} ${(34 + R * Math.sin(a1)).toFixed(2)}" fill="none" stroke="${GOLD}" stroke-width="4" stroke-linecap="round"/>`;
+    };
+    return `<svg class="gym" viewBox="0 0 68 68">${[...lit].map(arc).join('')}</svg>`;
+  }
+
+  // date line + goal tiles; also called from render(), so new data shows without waiting for the next minute
+  function paintHead(now) {
+    set('.js-date', isNight() ? '' : `${DAYS[now.getDay()].slice(0, 3)} ${now.getDate()} ${MONTHS[now.getMonth()].slice(0, 3)}` + deliveriesHtml() + healthHtml());
+    set('.js-goals', isNight() ? '' : goalsHtml(now) + familyHtml());
+  }
+
   let lastMinute = -1;
   function tick() {
     const now = clockNow();
     set('.js-clock', hm(now));
-    set('.js-date', isNight() ? '' : `${DAYS[now.getDay()].slice(0, 3)} ${now.getDate()} ${MONTHS[now.getMonth()].slice(0, 3)}`);
-    if (now.getMinutes() !== lastMinute) set('.js-goals', isNight() ? '' : goalsHtml(now));
+    paintHead(now);
     set('.js-i-clock', hm(now));
     $('#dim').style.opacity = (!F && isNight()) ? '0.62' : '0';
     if (now.getMinutes() !== lastMinute) { lastMinute = now.getMinutes(); render(); }
