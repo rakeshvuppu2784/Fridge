@@ -95,7 +95,8 @@ function build_() {
     tasks: tasks_(today, tomorrow),
     due: due_(ss, today),                 // household due list (Due tab)
     tick: tick_(ss, today, tomorrow),     // everything the Pad's tick-off sheet can mark done, with ids
-    family: familyTime_(ss, now),         // hours all four were home together, last 7 days (PresenceLog tab)
+    family: familyTime_(ss, now),         // hours Rakesh, Sujatha and Lakshita were home together, last 7 days (PresenceLog tab)
+    rhea: rheaTime_(ss, now),             // Rhea's hours at Home or Dad's, last 7 days
     gym: gym_(ss, now),                   // gym.html taps, last 14 days (GymLog tab)
     deliveries: deliveries_(),            // today's out-for-delivery mails (Gmail)
   };
@@ -881,7 +882,8 @@ function done_(e) {
 // ---------- Desk panel extras (20 Dec 2026): family time, gym days, deliveries ----------
 // PresenceLog tab: one row per accepted presence change (Time | Person | Place | Event), kept 30 days.
 // Used only to count family time; the Presence tab still holds each person's latest state.
-const FAMILY = ['Rakesh', 'Sujatha', 'Rhea', 'Lakshita'];   // all four must be at Home at the same time to count
+const FAMILY = ['Rakesh', 'Sujatha', 'Lakshita'];   // these three must be at Home at the same time to count (Rhea has her own counter)
+const RHEA_HOME = /^\s*(home|dad|papa|nanna)\b/i;  // Rhea counts as home at Home or at Dad's
 const FAMILY_WAKE = [7, 23];          // only waking hours count (07:00-23:00), so sleeping at home is not "family time"
 const FAMILY_GOAL_H = 40;             // default weekly goal; override with a Settings row "family_goal_h"
 
@@ -906,15 +908,17 @@ function logPresence_(ss, person, place, event) {
   } catch (err) { console.warn('presence log', err); }
 }
 
-// Hours in the last 7 days when all four were at Home at the same time, waking hours only.
-function familyTime_(ss, now) {
+// Hours in the rolling last 7 days (waking hours only) when everyone in `names` was "home" at once.
+// home(who, place) decides what counts as home for each person; only 'arrive' rows count as being somewhere.
+function hoursHome_(ss, now, names, home) {
   const sh = presenceLogSheet_(ss);
   if (sh.getLastRow() < 2) return null;
+  names = names.map(function (n) { return n.toLowerCase(); });
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues()
     .filter(function (r) { return r[0] instanceof Date && r[1]; })
-    .map(function (r) { return { t: r[0].getTime(), who: String(r[1]).toLowerCase(), home: String(r[3]) === 'arrive' && /^home$/i.test(String(r[2]).trim()) }; })
+    .map(function (r) { const who = String(r[1]).toLowerCase(); return { t: r[0].getTime(), who: who, home: String(r[3]) === 'arrive' && home(who, String(r[2]).trim()) }; })
     .sort(function (a, b) { return a.t - b.t; });
-  const end = now.getTime(), start = end - 7 * 864e5, names = FAMILY.map(function (n) { return n.toLowerCase(); });
+  const end = now.getTime(), start = end - 7 * 864e5;
   const state = {}; names.forEach(function (n) { state[n] = false; });
   const ev = [];
   rows.forEach(function (r) { if (names.indexOf(r.who) < 0) return; if (r.t <= start) state[r.who] = r.home; else if (r.t < end) ev.push(r); });
@@ -928,11 +932,23 @@ function familyTime_(ss, now) {
     return ms;
   };
   let ms = 0, t = start;
-  const together = function () { return names.every(function (n) { return state[n]; }); };
-  ev.forEach(function (e) { if (together()) ms += wake(t, e.t); state[e.who] = e.home; t = e.t; });
-  if (together()) ms += wake(t, end);
+  const all = function () { return names.every(function (n) { return state[n]; }); };
+  ev.forEach(function (e) { if (all()) ms += wake(t, e.t); state[e.who] = e.home; t = e.t; });
+  if (all()) ms += wake(t, end);
+  return { h: Math.round(ms / 360e3) / 10, max: Math.round(wake(start, end) / 360e3) / 10 };
+}
+
+// Family time: Rakesh, Sujatha and Lakshita together at Home. Goal: Settings row "family_goal_h" (default 40).
+function familyTime_(ss, now) {
+  const r = hoursHome_(ss, now, FAMILY, function (who, place) { return /^home$/i.test(place); });
+  if (!r) return null;
   const g = parseFloat(setting_(ss, 'family_goal_h'));
-  return { h: Math.round(ms / 360e3) / 10, goal: g > 0 ? g : FAMILY_GOAL_H, since: rows.length ? Math.max(rows[0].t, start) : start };
+  return { h: r.h, goal: g > 0 ? g : FAMILY_GOAL_H };
+}
+
+// Rhea's own counter: her hours at Home or at Dad's (waking hours, last 7 days); max = all waking hours in the window.
+function rheaTime_(ss, now) {
+  return hoursHome_(ss, now, ['Rhea'], function (who, place) { return RHEA_HOME.test(place); });
 }
 
 // GymLog tab: one row per gym.html tap (Time | Next session). Returns the last 14 days of session times.
