@@ -304,7 +304,7 @@
   const INTER_EVERY = 10 * 60e3, INTER_FOR = 30e3, CONFETTI_FOR = 90e3;
   const DATA_EVERY = 60e3, WX_EVERY = 15 * 60e3, PHOTO_EVERY = 60e3, RELOAD_EVERY = 6 * 3600e3;
   const GOLD = '#F2B84F';
-  const BUILD = 'desk-v2-20261221-engine3';   // bump on every release: tablets reload themselves when this changes
+  const BUILD = 'desk-v2-20261221-rhea2';   // bump on every release: tablets reload themselves when this changes
 
   // ---------- Config from URL, remembered on device ----------
   const qs = new URLSearchParams(location.search);
@@ -1140,7 +1140,7 @@
   // date line + goal tiles; also called from render(), so new data shows without waiting for the next minute
   function paintHead(now) {
     set('.js-date', isNight() ? '' : `${DAYS[now.getDay()].slice(0, 3)} ${now.getDate()} ${MONTHS[now.getMonth()].slice(0, 3)}` + deliveriesHtml() + healthHtml());
-    set('.js-goals', isNight() ? '' : goalsHtml(now) + familyHtml() + rheaHtml());
+    set('.js-goals', isNight() ? '' : goalsHtml(now) + rheaHtml());   // family-time tile (familyHtml) retired 21 Dec 2026 at Rakesh's request; Rhea's counter stays
   }
 
   let lastMinute = -1;
