@@ -114,7 +114,7 @@
 
 <script>
 (function () {
-  const BUILD = 'kindle-20261125-kitchen1';
+  const BUILD = 'kindle-20261221-engine3';
   if (new URLSearchParams(location.search).get('land') === '1') { document.documentElement.classList.add('land'); document.body.classList.add('land'); }
   const LAT = 17.465, LON = 78.361;                       // Kondapur, Hyderabad (same as pad5)
   const qs = new URLSearchParams(location.search);
@@ -220,18 +220,19 @@
 
   // ---------- Workout thumbnails: one round picture per exercise (img/ex/<Liftin exerciseID>.png), 4-5 per day, then the incline treadmill in place of the Zone 2 block that ends every day ----------
   const EX_V = 4;   // bump when an image is replaced, so tablets fetch the new one
-  const DAY_EX = {
-    1: ['hack_squat', 'incline_dumbbell_press', 'machine_seated_row', 'standing_calf_raise', 'incline_treadmill'],
-    2: ['barbell_hip_thrust', 'lateral_raise_cable', 'incline_dumbbell_curl', 'rear_delt_reverse_fly', 'cable_core_pallof_press', 'incline_treadmill'],
-    3: ['leg_press', 'incline_dumbbell_press', 'machine_seated_row', 'lying_leg_curls', 'incline_treadmill'],   // the gym has no seated leg curl, so Liftin's Leg Curl is shown as the lying one
-    4: ['bulgarian_split_squat', 'lat_pulldown', 'lying_leg_curls', 'cable_overhead_triceps_extension', 'standing_calf_raise', 'incline_treadmill'],
-    5: ['romanian_deadlift_dumbbell', 'standing_calf_raise', 'pull_up_weighted', 'lateral_raise_cable', 'incline_treadmill'],
+  const DAY_EX = {   // Liftin program "Engine First — 3 Day" (Dec 2026): 3 lifting days, each followed by a Zone 2 day; only the first exercise is shown
+    1: ['hack_squat', 'incline_dumbbell_press', 'leg_extensions', 'machine_seated_row', 'lateral_raise_cable', 'standing_calf_raise', 'triceps_rope_pushdown', 'incline_treadmill'],   // 1 — Quads + Push
+    2: ['incline_treadmill'],                                                                                                                                         // Zone 2 — 40 min
+    3: ['romanian_deadlift_dumbbell', 'pull_up_weighted', 'lying_leg_curls', 'incline_dumbbell_curl', 'lateral_raise_cable', 'seated_calf_raise', 'incline_treadmill'],  // 2 — Hinge + Pull
+    4: ['incline_treadmill'],                                                                                                                                         // Zone 2 — 40 min
+    5: ['barbell_hip_thrust', 'lat_pulldown', 'incline_dumbbell_press', 'leg_extensions', 'biceps_cable_curl', 'cable_overhead_triceps_extension', 'standing_calf_raise', 'incline_treadmill'],   // 3 — Glutes + Upper
+    6: ['incline_treadmill'],                                                                                                                                         // Zone 2 — 50 min (outdoor OK)
   };
-  // which program day is it? "Day N" in the title wins; otherwise a keyword from the routine name
+  // which session is it? "Day N" in the title wins; otherwise a keyword from the Liftin routine name
   function workoutDay(t) {
-    t = String(t || ''); const m = /\bday\s*([1-5])\b/i.exec(t); if (m) return +m[1];
-    if (/hack squat/i.test(t)) return 1; if (/hip thrust|glutes/i.test(t)) return 2; if (/leg press/i.test(t)) return 3;
-    if (/\bbss\b|bulgarian|single[- ]leg/i.test(t)) return 4; if (/\brdl\b|hinge|romanian/i.test(t)) return 5;
+    t = String(t || ''); const m = /\bday\s*([1-6])\b/i.exec(t); if (m) return +m[1];
+    if (/hack squat|quads/i.test(t)) return 1; if (/\brdl\b|hinge|romanian/i.test(t)) return 3; if (/hip thrust|glutes/i.test(t)) return 5;
+    if (/zone\s*2/i.test(t)) return /50/.test(t) ? 6 : 2;
     return 0;
   }
   // an explicit list from the backend (w.ex, Liftin exerciseIDs) wins over the table, so the same code can go dynamic later
@@ -280,7 +281,7 @@
       tomorrow: [ev('Weekly test', 7, 0, 60, 'Rhea', 1)],
       tasks: { today: [], tomorrow: ['Gas cylinder booking'], soon: [], open: [] }, todos: [], shopping: ['Curd', 'Bananas'],
       countdowns: [{ label: 'Diwali', days: 1 }, { label: '! Rhea · NSEC', days: 9 }, { label: 'Lakshita · Olympiad', days: 4 }],
-      workout: { title: 'Hack Squat (Day 1)' }, pack: 'Hall ticket',
+      workout: { title: 'Quads + Push (Day 1)' }, pack: 'Hall ticket',
       due: qs.get('due') ? [{ id: 2, item: 'Gas cylinder', emoji: '🔥', days: 0, lead: 3 }, { id: 3, item: 'RO filter', emoji: '💧', days: 2, lead: 3 }, { id: 4, item: 'Car service', emoji: '🚗', days: 40, lead: 7 }] : [],
       presence: qs.get('fam') ? [{ who: 'Rakesh', place: 'Office', event: 'arrive', at: base.getTime() + 9.4 * 3600e3 }, (qs.get('drive') ? { who: 'Sujatha', place: 'Driving', event: 'arrive', at: clockNow().getTime() - 12 * 60e3 } : { who: 'Sujatha', place: 'Home', event: 'arrive', at: base.getTime() + 8 * 3600e3 }), { who: 'Rhea', place: 'Allen', event: 'arrive', at: base.getTime() + 10 * 3600e3 }, { who: 'Lakshita', place: 'Home', event: 'leave', at: clockNow().getTime() - 20 * 60e3 }] : [],
     };

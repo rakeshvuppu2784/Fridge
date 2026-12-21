@@ -304,7 +304,7 @@
   const INTER_EVERY = 10 * 60e3, INTER_FOR = 30e3, CONFETTI_FOR = 90e3;
   const DATA_EVERY = 60e3, WX_EVERY = 15 * 60e3, PHOTO_EVERY = 60e3, RELOAD_EVERY = 6 * 3600e3;
   const GOLD = '#F2B84F';
-  const BUILD = 'desk-v2-20261221-rhea1';   // bump on every release: tablets reload themselves when this changes
+  const BUILD = 'desk-v2-20261221-engine3';   // bump on every release: tablets reload themselves when this changes
 
   // ---------- Config from URL, remembered on device ----------
   const qs = new URLSearchParams(location.search);
@@ -657,18 +657,19 @@
 
   // ---------- Workout thumbnails: one round picture per exercise (img/ex/<Liftin exerciseID>.png), 4-5 per day, then the incline treadmill in place of the Zone 2 block that ends every day ----------
   const EX_V = 4;   // bump when an image is replaced, so tablets fetch the new one
-  const DAY_EX = {
-    1: ['hack_squat', 'incline_dumbbell_press', 'machine_seated_row', 'standing_calf_raise', 'incline_treadmill'],
-    2: ['barbell_hip_thrust', 'lateral_raise_cable', 'incline_dumbbell_curl', 'rear_delt_reverse_fly', 'cable_core_pallof_press', 'incline_treadmill'],
-    3: ['leg_press', 'incline_dumbbell_press', 'machine_seated_row', 'lying_leg_curls', 'incline_treadmill'],   // the gym has no seated leg curl, so Liftin's Leg Curl is shown as the lying one
-    4: ['bulgarian_split_squat', 'lat_pulldown', 'lying_leg_curls', 'cable_overhead_triceps_extension', 'standing_calf_raise', 'incline_treadmill'],
-    5: ['romanian_deadlift_dumbbell', 'standing_calf_raise', 'pull_up_weighted', 'lateral_raise_cable', 'incline_treadmill'],
+  const DAY_EX = {   // Liftin program "Engine First — 3 Day" (Dec 2026): 3 lifting days, each followed by a Zone 2 day; only the first exercise is shown
+    1: ['hack_squat', 'incline_dumbbell_press', 'leg_extensions', 'machine_seated_row', 'lateral_raise_cable', 'standing_calf_raise', 'triceps_rope_pushdown', 'incline_treadmill'],   // 1 — Quads + Push
+    2: ['incline_treadmill'],                                                                                                                                         // Zone 2 — 40 min
+    3: ['romanian_deadlift_dumbbell', 'pull_up_weighted', 'lying_leg_curls', 'incline_dumbbell_curl', 'lateral_raise_cable', 'seated_calf_raise', 'incline_treadmill'],  // 2 — Hinge + Pull
+    4: ['incline_treadmill'],                                                                                                                                         // Zone 2 — 40 min
+    5: ['barbell_hip_thrust', 'lat_pulldown', 'incline_dumbbell_press', 'leg_extensions', 'biceps_cable_curl', 'cable_overhead_triceps_extension', 'standing_calf_raise', 'incline_treadmill'],   // 3 — Glutes + Upper
+    6: ['incline_treadmill'],                                                                                                                                         // Zone 2 — 50 min (outdoor OK)
   };
-  // which program day is it? "Day N" in the title wins; otherwise a keyword from the routine name
+  // which session is it? "Day N" in the title wins; otherwise a keyword from the Liftin routine name
   function workoutDay(t) {
-    t = String(t || ''); const m = /\bday\s*([1-5])\b/i.exec(t); if (m) return +m[1];
-    if (/hack squat/i.test(t)) return 1; if (/hip thrust|glutes/i.test(t)) return 2; if (/leg press/i.test(t)) return 3;
-    if (/\bbss\b|bulgarian|single[- ]leg/i.test(t)) return 4; if (/\brdl\b|hinge|romanian/i.test(t)) return 5;
+    t = String(t || ''); const m = /\bday\s*([1-6])\b/i.exec(t); if (m) return +m[1];
+    if (/hack squat|quads/i.test(t)) return 1; if (/\brdl\b|hinge|romanian/i.test(t)) return 3; if (/hip thrust|glutes/i.test(t)) return 5;
+    if (/zone\s*2/i.test(t)) return /50/.test(t) ? 6 : 2;
     return 0;
   }
   // an explicit list from the backend (w.ex, Liftin exerciseIDs) wins over the table, so the same code can go dynamic later
@@ -1094,7 +1095,7 @@
     }).join('');
   }
 
-  // Rhea's own counter: her hours at Home or at Dad's in the last 7 days (backend: rhea {h, max}); ring = share of waking hours, her portrait inside
+  // Rhea's own counter: her hours at Home (on the home Wi-Fi) in the last 7 days (backend: rhea {h, max}); ring = share of waking hours, her portrait inside
   function rheaHtml() {
     const f = data && data.rhea; if (!f || f.h == null || !(f.max > 0)) return '';
     const R = 27, C = 2 * Math.PI * R, p = Math.min(1, f.h / f.max), c = '#C9B6F2';

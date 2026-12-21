@@ -45,12 +45,13 @@
 <script>
 (function () {
   // The sessions, in rotation order. Tapping one sets the dashboard's NEXT workout to the one after it.
-  var SESSIONS = [
-    { name: 'Hack Squat',   day: 1, title: 'Hack Squat (Day 1)' },
-    { name: 'Hip Thrust',   day: 2, title: 'Hip Thrust (Day 2)' },
-    { name: 'Leg Press',    day: 3, title: 'Leg Press (Day 3)' },
-    { name: 'BSS + Hams/Arms', day: 4, title: 'BSS + Hamstrings/Arms (Day 4)' },
-    { name: 'RDL',          day: 5, title: 'RDL (Day 5)' }
+  var SESSIONS = [   // Liftin "Engine First — 3 Day" (Dec 2026)
+    { name: 'Quads + Push',    day: 1, title: 'Quads + Push (Day 1)' },
+    { name: 'Zone 2 · 40 min', day: 2, title: 'Zone 2, 40 min (Day 2)' },
+    { name: 'Hinge + Pull',    day: 3, title: 'Hinge + Pull (Day 3)' },
+    { name: 'Zone 2 · 40 min', day: 4, title: 'Zone 2, 40 min (Day 4)' },
+    { name: 'Glutes + Upper',  day: 5, title: 'Glutes + Upper (Day 5)' },
+    { name: 'Zone 2 · 50 min', day: 6, title: 'Zone 2, 50 min (Day 6)' }
   ];
   var LS = 'gym-config';
   function load() { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { return {}; } }

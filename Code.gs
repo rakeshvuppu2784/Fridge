@@ -96,7 +96,7 @@ function build_() {
     due: due_(ss, today),                 // household due list (Due tab)
     tick: tick_(ss, today, tomorrow),     // everything the Pad's tick-off sheet can mark done, with ids
     family: familyTime_(ss, now),         // hours Rakesh, Sujatha and Lakshita were home together, last 7 days (PresenceLog tab)
-    rhea: rheaTime_(ss, now),             // Rhea's hours at Home or Dad's, last 7 days
+    rhea: rheaTime_(ss, now),             // Rhea's hours on the home Wi-Fi (Home), last 7 days
     gym: gym_(ss, now),                   // gym.html taps, last 14 days (GymLog tab)
     deliveries: deliveries_(),            // today's out-for-delivery mails (Gmail)
   };
@@ -883,7 +883,7 @@ function done_(e) {
 // PresenceLog tab: one row per accepted presence change (Time | Person | Place | Event), kept 30 days.
 // Used only to count family time; the Presence tab still holds each person's latest state.
 const FAMILY = ['Rakesh', 'Sujatha', 'Lakshita'];   // these three must be at Home at the same time to count (Rhea has her own counter)
-const RHEA_HOME = /^\s*(home|dad|papa|nanna)\b/i;  // Rhea counts as home at Home or at Dad's
+const RHEA_HOME = /^\s*(home|dad|papa|nanna)\b/i;  // Rhea is home when her phone reports "Dad" (her existing automation on the Skynet_Online Wi-Fi) or Home
 const FAMILY_WAKE = [7, 23];          // only waking hours count (07:00-23:00), so sleeping at home is not "family time"
 const FAMILY_GOAL_H = 40;             // default weekly goal; override with a Settings row "family_goal_h"
 
@@ -946,7 +946,7 @@ function familyTime_(ss, now) {
   return { h: r.h, goal: g > 0 ? g : FAMILY_GOAL_H };
 }
 
-// Rhea's own counter: her hours at Home or at Dad's (waking hours, last 7 days); max = all waking hours in the window.
+// Rhea's own counter: her hours at Home, i.e. on the home Wi-Fi (waking hours, last 7 days); max = all waking hours in the window.
 function rheaTime_(ss, now) {
   return hoursHome_(ss, now, ['Rhea'], function (who, place) { return RHEA_HOME.test(place); });
 }
