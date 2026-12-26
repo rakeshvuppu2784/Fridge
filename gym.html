@@ -28,6 +28,10 @@
   #msg { min-height: 24px; font-size: 16px; text-align: center; margin-top: 6px; }
   #msg.ok { color: #7bd88f; } #msg.err { color: #ff8a80; }
   #last { text-align: center; color: #9aa0aa; font-size: 13px; }
+  details { margin-top: 18px; border-top: 1px solid #262b36; padding-top: 14px; }
+  summary { min-height: 44px; display: flex; align-items: center; font-size: 17px; font-weight: 600; color: #9aa0aa; }
+  details p { color: #9aa0aa; font-size: 14px; line-height: 1.45; margin: 0 0 10px; }
+  #watch { display: flex; flex-direction: column; gap: 8px; } #watch button { padding: 14px 16px; font-size: 16px; }
   #setup { display: none; text-align: center; color: #9aa0aa; font-size: 15px; line-height: 1.5; }
 </style>
 </head>
@@ -39,6 +43,11 @@
     <div id="list" style="display:flex;flex-direction:column;gap:12px"></div>
     <div id="msg" role="status"></div>
     <div id="last"></div>
+    <details>
+      <summary>Apple Watch cardio links</summary>
+      <p>One Shortcuts automation per link: Apple Watch Workout, then Get Contents of URL with the link pasted in, set to run without asking.</p>
+      <div id="watch"></div>
+    </details>
   </div>
   <div id="setup">Not set up on this phone yet.<br>Open the one-time setup link in Safari, then Add to Home Screen from there.</div>
 </main>
@@ -86,6 +95,19 @@
     b.innerHTML = '<span>' + s.name + '</span><small>next: ' + nextOf(i).name + '</small>';
     b.addEventListener('click', function () { log(i); });
     list.appendChild(b);
+  });
+
+  // Links for the panel's CARDIO dial. Built from the key stored on this phone; nothing secret is in this file.
+  var WATCH = [['Any workout: Is Started', 'start', '']].concat(['Indoor Walk', 'Outdoor Walk', 'Indoor Cycle', 'Elliptical'].map(function (t) { return [t + ': Is Ended', 'end', t]; }));
+  WATCH.forEach(function (w) {
+    var b = document.createElement('button');
+    b.innerHTML = '<span>' + w[0] + '</span><small>Copy link</small>';
+    b.addEventListener('click', function () {
+      var u = cfg.a + '?action=cardio&pkey=' + encodeURIComponent(cfg.k) + '&event=' + w[1] + (w[2] ? '&type=' + encodeURIComponent(w[2]) : ''), sm = b.querySelector('small');
+      var done = function (ok) { sm.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function () { sm.textContent = 'Copy link'; }, 2000); };
+      if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { done(true); }, function () { done(false); }); else done(false);
+    });
+    document.getElementById('watch').appendChild(b);
   });
 
   function log(i) {
