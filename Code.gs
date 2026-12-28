@@ -111,6 +111,7 @@ function build_() {
     family: familyTime_(ss, now),         // hours the FAMILY members were home together, last 7 days (PresenceLog tab)
     kid1: kid1Time_(ss, now),             // one person's own hours at home, last 7 days
     training: training_(ss, now),         // LIFT + CARDIO widgets (Liftin and CardioLog tabs)
+    panel: panelCfg_(ss),                 // personal page settings (Settings row panel_config), kept out of the public pages
     vo2: vo2_(ss),                        // VO2 max: now, start, goal (Settings tab)
     gym: gym_(ss, now),                   // gym.html taps, last 14 days (GymLog tab)
     deliveries: deliveries_(),            // today's out-for-delivery mails (Gmail)
@@ -449,6 +450,11 @@ function setting_(ss, key) {
     return String(r.key).trim().toLowerCase() === key;
   });
   return row ? String(row.value || '') : '';
+}
+
+// Personal settings for the panel pages (people, home area, usual times, places, goals): one JSON value in Settings row panel_config.
+function panelCfg_(ss) {
+  try { return JSON.parse(setting_(ss, 'panel_config')); } catch (err) { console.warn('panel_config', err); return null; }
 }
 
 // VO2 max for the desk panel: Settings rows vo2 (update monthly), vo2_from, vo2_goal. Null hides it.
@@ -1083,7 +1089,7 @@ function schoolFill_(ss, sh) {
 // Minutes = end minus the latest start. To correct one, edit or delete its rows.
 // "TrainLog" tab: Id | When | Lift (1-3) | Minutes | Added, one row per entry made on the panel itself (tap a lift or the dial).
 //   On a day with cardio entered on the panel, Liftin's and the Watch's cardio for that day are ignored, so nothing counts twice.
-const CARDIO_TYPES = ['Indoor Walk', 'Outdoor Walk', 'Indoor Cycle', 'Elliptical'];
+const CARDIO_TYPES = ['Workout', 'Indoor Walk', 'Outdoor Walk', 'Indoor Cycle', 'Elliptical'];   // 'Workout' = any Watch workout: lifting is tracked only in Liftin, so all of them are cardio
 const CARDIO_MAX_H = 4;   // an end with no start in the last 4 hours is ignored
 const TRAIN_NAMES = ['1 \u2014 Quads + Push', '2 \u2014 Hinge + Pull', '3 \u2014 Glutes + Upper'];
 const TRAIN_LIFTS = ['1 quads push', '2 hinge pull', '3 glutes upper'];
@@ -1153,7 +1159,12 @@ function trainingFrom_(grid, cardioRows, nowMs, logRows) {
   const own = (logRows || []).map(function (r) { return { id: String(r[0] || ''), t: trainMs_(r[1]), n: +r[2] || 0, z: (+r[3] || 0) * 60, added: trainMs_(r[4]) }; })
     .filter(function (x) { return x.id && x.t >= from && (x.n || x.z); });
   const ownDays = {}; own.forEach(function (x) { if (x.z) ownDays[day(x.t)] = 1; });
-  const watch = cardioPairs_(cardioRows || []).filter(function (c) { return c.t >= from && !ownDays[day(c.t)]; });
+  // safety net: a Watch session covering 80%+ of a Liftin lift is that lift itself (Liftin's own Watch session), not cardio
+  const isLift = function (c) { return (grid || []).slice(1).some(function (r) {
+    const a = trainMs_(r[0]), b = trainMs_(r[1]);
+    return a && b && b - a >= 300000 && TRAIN_LIFTS.indexOf(trainFlat_(r[2])) >= 0 && Math.min(c.end, b) - Math.max(c.t, a) >= .8 * (b - a);
+  }); };
+  const watch = cardioPairs_(cardioRows || []).filter(function (c) { return c.t >= from && !ownDays[day(c.t)] && !isLift(c); });
   (grid || []).forEach(function (r) {
     const lab = String(r[10] || '').trim().toLowerCase();
     if (lab === 'next') out.next = String(r[11] || '');
