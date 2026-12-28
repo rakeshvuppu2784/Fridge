@@ -63,7 +63,7 @@
   .rn.sm { font-size: 18px; }
   .rl { font-size: 18px; font-weight: 700; margin-top: 6px; max-width: 88px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
 
-  /* bottom strip: the girls' long-range goals (left, subtle) and the day's first exercise (right) */
+  /* bottom strip: long-range goals (left, subtle) and the day's first exercise (right) */
   .wo { position: absolute; left: 20px; right: 20px; bottom: 30px; height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 2px solid #ccc; padding: 8px 6px 0; }
   .wo img { width: 50px; height: 50px; border-radius: 50%; filter: grayscale(1) contrast(1.2); background: #eee; margin-left: auto; }
   .wo .wt { font-size: 22px; font-weight: 700; margin-left: auto; }
@@ -114,9 +114,11 @@
 
 <script>
 (function () {
-  const BUILD = 'kindle-20261221-engine3';
+  const BUILD = 'kindle-20261228-private1';
   if (new URLSearchParams(location.search).get('land') === '1') { document.documentElement.classList.add('land'); document.body.classList.add('land'); }
-  const LAT = 17.465, LON = 78.361;                       // Kondapur, Hyderabad (same as pad5)
+  // Personal settings (names, home area, usual times, place names, goals) are NOT in this public file.
+  // They live in the private Sheet (Settings row "panel_config") and arrive with the keyed data as `panel`.
+  let P = {};   // the `panel` object, set once the data has arrived
   const qs = new URLSearchParams(location.search);
   const cfg = { api: qs.get('api') || '', key: qs.get('key') || '' };
   const DEMO = qs.get('demo') === '1' || !cfg.api || !cfg.key;
@@ -238,29 +240,26 @@
   // an explicit list from the backend (w.ex, Liftin exerciseIDs) wins over the table, so the same code can go dynamic later
   const workoutIds = w => w ? ((Array.isArray(w.ex) && w.ex.length ? w.ex : DAY_EX[workoutDay(w.title)]) || []) : [];
 
-  const ME_NAME = 'Rakesh';                                   // shown as 'Me', matching the calendar chips
-  // fixed 2x2 slots [row, col]: Rakesh and Sujatha on top, Rhea and Lakshita below; never reordered by arrival time
-  const FAMILY_SLOT = { me: [1, 1], sujatha: [1, 2], rhea: [2, 1], lakshita: [2, 2] };
+  const panel = () => P;
+  const personCfg = who => (panel().people || {})[String(who || '').toLowerCase()] || {};
+  const keyOf = who => personCfg(who).k || String(who || '').toLowerCase();   // neutral key: me, adult2, kid1, kid2
+  const rx = s => { try { return new RegExp(s, 'i'); } catch (e) { return /$^/; } };
   const PLACE_MAP = [
-    [/(grandma|granny|nani|ammamma)/i, '👵🏽'], [/\bolives?\b/i, '🐶'], [/good\s*vet/i, '🐾'], [/^\s*(mom|mum|amma)\b/i, '👩🏽'], [/^\s*(dad|papa|nanna)\b/i, '👨🏽'],
-    [/\bhome\b/i, '🏠'], [/\b(school|campus|allen)\b/i, '👨🏽‍🏫'], [/(coaching|tuition|academy|institute|class)/i, '📚'],
-    [/\b(office|work|jio|jpl|kotak)\b/i, '💼'], [/\b(gym|fitness)\b/i, '🏋️'], [/(hospital|clinic|doctor)/i, '🏥'],
+    [/(grandma|granny|nani|ammamma)/i, '👵🏽'], [/^\s*(mom|mum|amma)\b/i, '👩🏽'], [/^\s*(dad|papa|nanna)\b/i, '👨🏽'],
+    [/\bhome\b/i, '🏠'], [/\b(school|campus)\b/i, '👨🏽‍🏫'], [/(coaching|tuition|academy|institute|class)/i, '📚'],
+    [/\b(office|work)\b/i, '💼'], [/\b(gym|fitness)\b/i, '🏋️'], [/(hospital|clinic|doctor)/i, '🏥'],
     [/(mall|market|shop)/i, '🛍️'], [/airport/i, '✈️'],
   ];
-  const placeEmoji = p => { for (const [re, e] of PLACE_MAP) if (re.test(p)) return e; return '📍'; };
+  const placeEmoji = p => { for (const [s, e] of panel().places || []) if (rx(s).test(p)) return e; for (const [re, e] of PLACE_MAP) if (re.test(p)) return e; return '📍'; };
   // 24-hour time
 
   const CD_ALERT_DAYS = 3;
 
-  // long-range goals (same as pad5): the ring FILLS as the journey progresses; dates are ESTIMATES until the official schedules are out
-  const GOALS = [
-    { k: 'SSC', d: '2027-03-15', from: '2026-06-12' },   // Telangana SSC 2027
-    { k: 'JEE', d: '2029-01-21', from: '2026-06-12' },   // JEE Main 2029 session 1
-  ];
+  // long-range goals (same as pad5): the ring FILLS as the journey progresses; dates are ESTIMATES until the official schedules are out; they come from panel_config
   function goalsHtml(now) {
     const d0 = new Date(now); d0.setHours(0, 0, 0, 0);
     const day = s => new Date(s + 'T00:00:00').getTime(), R = 27, C = 2 * Math.PI * R;
-    const h = GOALS.map(g => {
+    const h = (panel().goals || []).map(g => {
       const n = Math.round((day(g.d) - d0) / 864e5); if (n < 0) return '';
       const p = Math.min(1, Math.max(0, (d0 - day(g.from)) / (day(g.d) - day(g.from))));
       return `<div class="gl"><div class="gr"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="#ccc" stroke-width="6"/>` +
@@ -277,13 +276,15 @@
     const base = clockNow(); base.setHours(0, 0, 0, 0);
     const ev = (title, h, m, mins, who, off = 0) => { const s = base.getTime() + off * 864e5 + (h * 60 + m) * 60e3; return { title, allDay: false, start: s, end: s + mins * 60e3, who }; };
     return {
-      today: [ev('School bus', 8, 0, 30, 'Rhea'), ev('Client review', 10, 30, 60, 'Me'), ev('Piano', 16, 30, 60, 'Rhea'), ev('Diwali dinner', 19, 30, 90, 'All'), { title: '!! Pay internet bill', allDay: true, start: base.getTime(), end: base.getTime() + 864e5, who: 'Me' }],
-      tomorrow: [ev('Weekly test', 7, 0, 60, 'Rhea', 1)],
+      today: [ev('School bus', 8, 0, 30, 'Asha'), ev('Client review', 10, 30, 60, 'Me'), ev('Piano', 16, 30, 60, 'Asha'), ev('Diwali dinner', 19, 30, 90, 'All'), { title: '!! Pay internet bill', allDay: true, start: base.getTime(), end: base.getTime() + 864e5, who: 'Me' }],
+      tomorrow: [ev('Weekly test', 7, 0, 60, 'Asha', 1)],
       tasks: { today: [], tomorrow: ['Gas cylinder booking'], soon: [], open: [] }, todos: [], shopping: ['Curd', 'Bananas'],
-      countdowns: [{ label: 'Diwali', days: 1 }, { label: '! Rhea · NSEC', days: 9 }, { label: 'Lakshita · Olympiad', days: 4 }],
+      countdowns: [{ label: 'Diwali', days: 1 }, { label: '! Asha · Science test', days: 9 }, { label: 'Nila · Maths test', days: 4 }],
       workout: { title: 'Quads + Push (Day 1)' }, pack: 'Hall ticket',
+      panel: { lat: 28.61, lon: 77.21, people: { parent: { k: 'me' }, partner: { k: 'adult2', away: '👩🏽‍💻' }, asha: { k: 'kid1', driveH: 1 }, nila: { k: 'kid2' } }, places: [],
+        goals: [{ k: 'EX1', d: '2027-06-01', from: '2026-06-01', c: '#7FD6C4' }, { k: 'EX2', d: '2029-01-01', from: '2026-06-01', c: '#AEB8FF' }] },
       due: qs.get('due') ? [{ id: 2, item: 'Gas cylinder', emoji: '🔥', days: 0, lead: 3 }, { id: 3, item: 'RO filter', emoji: '💧', days: 2, lead: 3 }, { id: 4, item: 'Car service', emoji: '🚗', days: 40, lead: 7 }] : [],
-      presence: qs.get('fam') ? [{ who: 'Rakesh', place: 'Office', event: 'arrive', at: base.getTime() + 9.4 * 3600e3 }, (qs.get('drive') ? { who: 'Sujatha', place: 'Driving', event: 'arrive', at: clockNow().getTime() - 12 * 60e3 } : { who: 'Sujatha', place: 'Home', event: 'arrive', at: base.getTime() + 8 * 3600e3 }), { who: 'Rhea', place: 'Allen', event: 'arrive', at: base.getTime() + 10 * 3600e3 }, { who: 'Lakshita', place: 'Home', event: 'leave', at: clockNow().getTime() - 20 * 60e3 }] : [],
+      presence: qs.get('fam') ? [{ who: 'Parent', place: 'Office', event: 'arrive', at: base.getTime() + 9.4 * 3600e3 }, (qs.get('drive') ? { who: 'Partner', place: 'Driving', event: 'arrive', at: clockNow().getTime() - 12 * 60e3 } : { who: 'Partner', place: 'Home', event: 'arrive', at: base.getTime() + 8 * 3600e3 }), { who: 'Asha', place: 'School', event: 'arrive', at: base.getTime() + 10 * 3600e3 }, { who: 'Nila', place: 'Home', event: 'leave', at: clockNow().getTime() - 20 * 60e3 }] : [],
     };
   }
   const sampleWx = () => ({ temp: 29, code: 1, day: 1, hi: 31, lo: 18, rain: 10, aqi: 132 });
@@ -297,7 +298,8 @@
   }
   async function loadWeather() {
     if (DEMO) return sampleWx();
-    const out = {};
+    const out = {}, LAT = P.lat, LON = P.lon;
+    if (!LAT || !LON) return out;
     try {
       const f = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=1`).then(r => r.json());
       Object.assign(out, { temp: Math.round(f.current.temperature_2m), code: f.current.weather_code, day: f.current.is_day, hi: Math.round(f.daily.temperature_2m_max[0]), lo: Math.round(f.daily.temperature_2m_min[0]), rain: f.daily.precipitation_probability_max[0] ?? 0 });
@@ -384,16 +386,16 @@
         `</svg><div class="rn tn${g.days === 0 ? ' sm' : ''}" style="color:${bold ? '#fff' : '#000'}">${g.days === 0 ? 'today' : g.days}</div></div><div class="rl">${esc(lab)}</div></div>`;
     }).join(''));
 
-    // family: fixed 2x2 (Me, Sujatha / Rhea, Lakshita); thick ring = at home; badge = place; time = since when (24 h)
-    const SLOT = { me: [1, 1], sujatha: [1, 2], rhea: [2, 1], lakshita: [2, 2] };
-    const FACE = { me: 'icons/me.png?v=1', sujatha: 'icons/sujatha.png?v=1', rhea: 'icons/rhea.png?v=1', lakshita: 'icons/lakshita.png?v=1' };
+    // family: fixed 2x2 (adults / kids); thick ring = at home; badge = place; time = since when (24 h)
+    const SLOT = { me: [1, 1], adult2: [1, 2], kid1: [2, 1], kid2: [2, 2] };
+    const FACE = { me: 'icons/me.png?v=1', adult2: 'icons/adult2.png?v=1', kid1: 'icons/kid1.png?v=1', kid2: 'icons/kid2.png?v=1' };
     const pres = (data.presence || []).filter(x => x && x.who && x.place);
     set('.js-fam', pres.map(x => {
-      const me = String(x.who).toLowerCase() === 'rakesh', key = me ? 'me' : String(x.who).toLowerCase();
+      const pc = personCfg(x.who), key = keyOf(x.who);
       const isHome = /\bhome\b/i.test(x.place), moving = x.event === 'leave';
       const ageH = x.at ? (nowMs - x.at) / 3600e3 : 99, stale = moving && !isHome && ageH > 12, atHome = isHome && !moving;
-      const driving = /\bdriving\b/i.test(x.place) && !moving && ageH < (key === 'rhea' ? 1 : 1.5);   // CarPlay connected (Shortcut); expires after 90 min (Rhea 60 min)
-      const badge = stale ? '·' : driving ? '🚗' : key === 'sujatha' && !atHome ? '👩🏽‍💻' : atHome ? '🏠' : moving && isHome ? '🚗' : placeEmoji(x.place);
+      const driving = /\bdriving\b/i.test(x.place) && !moving && ageH < (pc.driveH || 1.5);   // CarPlay connected (Shortcut); expires after 90 min unless set per person
+      const badge = stale ? '·' : driving ? '🚗' : pc.away && !atHome ? pc.away : atHome ? '🏠' : moving && isHome ? '🚗' : placeEmoji(x.place);
       const when = x.at && !stale && !atHome ? hm24(new Date(x.at)) : '';
       const s = SLOT[key], pos = s ? `grid-row:${s[0]};grid-column:${s[1]};` : '';
       const face = FACE[key] ? `<img src="${FACE[key]}" alt="">` : esc(String(x.who)[0]);
@@ -420,6 +422,7 @@
   async function main() {
     let data = null, wx = null, note = '';
     try { data = await loadData(); } catch (e) { note = 'calendar unavailable'; data = normalize({}); }
+    P = data.panel || {};
     try { wx = await loadWeather(); } catch (e) {}
     try { render(data, wx); } catch (e) { note = 'render error: ' + e.message; }
     if (DEMO) note = note || 'demo data';

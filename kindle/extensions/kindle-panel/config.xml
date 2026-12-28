@@ -2,7 +2,7 @@
 <extension>
 	<information>
 		<name>Desk panel</name>
-		<id>rakesh-kindle-panel</id>
+		<id>kindle-panel</id>
 	</information>
 	<menus>
 		<menu type="json" dynamic="true">menu.json</menu>
