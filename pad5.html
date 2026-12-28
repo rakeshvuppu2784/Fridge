@@ -291,7 +291,8 @@
   .famcol { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*1); }
   .fam { --av: calc(var(--u)*9); grid-auto-rows: calc(var(--av) + var(--u)*3.9); margin-left: 0; }
   .fam .pp { gap: calc(var(--u)*.6); } .fam .since { font-size: calc(var(--u)*2.1); }
-  .k1h { position: relative; z-index: 5; } .k1h:empty { display: none; } .k1h .gl .gr { width: calc(var(--u)*5); height: calc(var(--u)*5); } .k1h .gl .gn { font-size: calc(var(--u)*3.4); }
+  .fam .hr { position: absolute; inset: -5%; width: 110%; height: 110%; overflow: visible; }
+  .fam .hrs { position: absolute; left: -16%; top: -8%; padding: .15em .5em; border-radius: 1em; background: #C9B6F2; color: #241B3A; font-size: calc(var(--u)*1.75); font-weight: 600; line-height: 1.25; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
   .dr { width: calc(var(--u)*18.4); cursor: pointer; text-align: center; }
   .dr .dn { font-family: var(--serif); font-variation-settings: 'opsz' 48; font-size: calc(var(--u)*3.9); line-height: 1; margin-top: calc(var(--u)*.7); }
   .dr .dn small { font-family: Inter, system-ui, sans-serif; font-size: calc(var(--u)*1.8); color: var(--dim); margin-left: .35em; }
@@ -365,7 +366,7 @@
     <div class="left">
       <div class="hd">
         <div><div class="clock tn js-clock"></div><div class="date js-date"></div><div class="goals js-goals"></div></div>
-        <div class="famcol js-famcol"><div class="fam js-fam" hidden></div><div class="hw js-wx"></div><div class="k1h js-k1h"></div></div>
+        <div class="famcol js-famcol"><div class="fam js-fam" hidden></div><div class="hw js-wx"></div></div>
       </div>
       <div class="hero js-hero"></div>
     </div>
@@ -432,7 +433,7 @@
   const INTER_EVERY = 10 * 60e3, INTER_FOR = 30e3, CONFETTI_FOR = 90e3;
   const DATA_EVERY = 60e3, WX_EVERY = 15 * 60e3, PHOTO_EVERY = 60e3, RELOAD_EVERY = 6 * 3600e3;
   const GOLD = '#F2B84F';
-  const BUILD = 'desk-v2-20261228-dream2';   // bump on every release: tablets reload themselves when this changes
+  const BUILD = 'desk-v2-20261228-kid1ring1';   // bump on every release: tablets reload themselves when this changes
 
   // ---------- Config from URL, remembered on device ----------
   const qs = new URLSearchParams(location.search);
@@ -987,7 +988,7 @@
     const k0 = sc.getBoundingClientRect().width / W || 1, s0 = sc.getBoundingClientRect(), R = 58;
     const edge = (el, last) => { if (!el) return 0; const t = last ? el.lastElementChild || el : el, rg = document.createRange(); rg.selectNodeContents(t); return (rg.getBoundingClientRect().right - s0.left) / k0; };
     const heroR = Math.max(edge($('.htitle')), edge($('.hmeta'), true)), hwEl = $('.pA:not(.night) .dr:last-child') || $('.hw'), hwR = (hwEl.getBoundingClientRect().right - s0.left) / k0, photoL = ($('.js-photo').getBoundingClientRect().left - s0.left) / k0;
-    const x1 = photoL - R - 16, x0 = Math.min(x1, Math.max(hwR + R + 24, heroR + R + 28, 300)), famEl = $('.js-famcol'), famB = famEl && famEl.offsetHeight ? (famEl.getBoundingClientRect().bottom - s0.top) / k0 : 0, peak = Math.max(R + 66, .15 * H, famB ? famB + R + 12 : 0);   // sun/moon arc never dips under the family grid
+    const x1 = photoL - R - 16, x0 = Math.min(x1, Math.max(hwR + R + 24, heroR + R + 28, 300)), famEl = $('.js-famcol'), famB = night ? ($('.js-fam').getBoundingClientRect().bottom - s0.top) / k0 : famEl && famEl.offsetHeight ? Math.max((famEl.getBoundingClientRect().bottom - s0.top) / k0, 362) : 0, peak = Math.max(R + 66, .15 * H, famB ? famB + R + 12 : 0);   // sun/moon arc never dips under the family grid
     const bx = x0 + (x1 - x0) * f, by = HOR - alt * (HOR - peak) - 6;
     const key = isDay ? 'sun' : 'moon' + Math.round(ph * 60);
     if (body.dataset.k !== key) { body.dataset.k = key; body.innerHTML = isDay ? '<i class="bgl"></i><i class="bco"></i>' : `<i class="bgl"></i>${moonSvg(ph)}`; }
@@ -1161,9 +1162,10 @@
       const when = x.at && !stale ? hm24(new Date(x.at)) : '';
       const late = isLate(key, x, nowMs, atHome, driving);
       const label = driving ? `${x.who}: driving` : `${x.who}: ${moving ? 'left' : 'arrived at'} ${x.place}`;
-      const homeRing = atHome ? `box-shadow:0 0 0 calc(var(--u)*.3) ${col};` : '';   // at home: a thin ring, no label
+      const hours = key === 'kid1' ? kid1Ring() : '';
+      const homeRing = atHome && !hours ? `box-shadow:0 0 0 calc(var(--u)*.3) ${col};` : '';   // at home: a thin ring, no label
       const slot = FAMILY_SLOT[key], pos = slot ? `grid-row:${slot[0]};grid-column:${slot[1]};` : '';
-      return `<div class="pp${stale ? ' stale' : ''}" style="${pos}" title="${esc(label)}"><div class="av" style="background:${hexA(col, .24)};${homeRing}">${faceHtml(key, x.who)}<span class="bd">${badge}</span></div>${!atHome && when ? `<span class="since tn${late ? ' late' : ''}">${when}</span>` : ''}</div>`;
+      return `<div class="pp${stale ? ' stale' : ''}" style="${pos}" title="${esc(label)}"><div class="av" style="background:${hexA(col, .24)};${homeRing}">${faceHtml(key, x.who)}${hours}<span class="bd">${badge}</span></div>${!atHome && when ? `<span class="since tn${late ? ' late' : ''}">${when}</span>` : ''}</div>`;
     }).join(''));
     el.hidden = false;
   }
@@ -1268,12 +1270,13 @@
   $('#dream').addEventListener('click', () => { dreamQ = []; nextDream(); });
 
   // one person's own counter: hours at home in the last 7 days (backend: kid1 {h, max}); ring = share of waking hours, portrait inside
-  function kid1Html() {
-    const f = data && data.kid1; if (!f || f.h == null || !(f.max > 0)) return '';
-    const R = 27, C = 2 * Math.PI * R, p = Math.min(1, f.h / f.max), c = '#C9B6F2';
-    return `<div class="gl fm rh"><div class="gr"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="${hexA(c, .22)}" stroke-width="6"></circle>` +
-      (p > .01 ? `<circle cx="32" cy="32" r="${R}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}"></circle>` : '') +
-      `</svg><span class="gk"><img src="${FACE.kid1}" alt="" onerror="this.replaceWith('·')"></span></div><span class="gn tn">${Math.round(f.h)}<small>h</small></span></div>`;
+  // drawn on her own presence picture (28 Dec 2026): the ring fills with the hours, a small tag gives the number
+  function kid1Ring() {
+    const f = data && data.kid1; if (!f || f.h == null || !(f.max > 0) || isNight()) return '';
+    const R = 48, C = 2 * Math.PI * R, p = Math.min(1, f.h / f.max), c = '#C9B6F2';
+    return `<svg class="hr" viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="#2A3557" stroke-width="6"></circle><circle cx="50" cy="50" r="${R}" fill="none" stroke="${hexA(c, .3)}" stroke-width="6"></circle>` +
+      (p > .01 ? `<circle cx="50" cy="50" r="${R}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}"></circle>` : '') +
+      `</svg><span class="hrs tn">${Math.round(f.h)}h</span>`;
   }
   // VO2 max under the heart: now, one step per point, goal. Reached steps are lit, the next one is outlined. Values come from the backend (vo2 {v, from, goal}), never from this public file.
   function vo2Html() {
@@ -1319,7 +1322,6 @@
   function paintHead(now) {
     set('.js-date', isNight() ? '' : `${DAYS[now.getDay()].slice(0, 3)} ${now.getDate()} ${MONTHS[now.getMonth()].slice(0, 3)}` + deliveriesHtml() + healthHtml());
     paintDreams(now);
-    set('.js-k1h', isNight() ? '' : kid1Html());   // family-time tile (familyHtml) retired 21 Dec 2026
   }
 
   let lastMinute = -1;
