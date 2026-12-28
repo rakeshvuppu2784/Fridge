@@ -247,15 +247,22 @@
   .trn .cardio { aspect-ratio: 1; flex: none; }
   .trn .cw { flex: none; display: flex; cursor: pointer; }
   .trn .cs b { font-weight: 600; color: #F3ECDF; } .trn .cs span { color: #EBC466; font-weight: 500; } .trn .cs span.q { color: #E3E6EA; }
+  .trn .vo { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 13px; font-weight: 500; color: #A9D8F5; } .trn .vo em { font-style: normal; font-weight: 600; color: #F3ECDF; margin: 0 2px; }
+  .trn .vo i { width: 8px; height: 8px; border-radius: 50%; background: rgba(169,216,245,.28); } .trn .vo i.on { background: #8CCBF2; } .trn .vo i.nx1 { background: none; box-shadow: inset 0 0 0 2px #8CCBF2; }
   .trn .upd { position: absolute; font-size: 13px; font-weight: 500; color: #C3CBD6; white-space: nowrap; }
-  .trn .ndl { transition: transform 1.6s cubic-bezier(.3, 1.25, .5, 1); }
+  /* cardio heart: fills bottom to top; it only moves while filling or celebrating, so an idle tablet draws nothing */
+  .trn .blood { transition: transform 2.6s cubic-bezier(.3, .7, .25, 1); }
+  .trn .wv { animation: wv 2.2s linear 4; } .trn .wv.b { animation-duration: 3.1s; animation-direction: reverse; animation-iteration-count: 3; }
+  @keyframes wv { to { transform: translateX(-88px); } }
+  .trn .hrt { transform-origin: 10px 10px; } .trn .hrt.beat, .trn .hrt.beat8 { animation: lub 1.2s ease-in-out .3s 3; } .trn .hrt.beat8 { animation-delay: 1.8s; animation-iteration-count: 8; }
+  @keyframes lub { 0%, 55%, 100% { transform: none; } 14% { transform: scale(1.025); } 30% { transform: scale(.955) rotate(-1.5deg); } }
   .trn .tick { transform-box: fill-box; transform-origin: center; }
   .trn .pop { animation: tpop .6s cubic-bezier(.3, 1.6, .5, 1); }
   @keyframes tpop { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
   /* placement A: under the headline; weather moves up beside Rhea's tile */
   .pA .trn { left: calc(var(--u)*5 - 6px); bottom: 78px; height: 218px; gap: 6px; }
   .pA .trn .lift { flex: none; width: 306px; height: 182px; margin-top: 8px; padding: 0; } .pA .trn .cols { gap: 3px; }
-  .pA .trn .cw { width: 178px; flex-direction: column; align-items: center; padding-top: 3px; } .pA .trn .cardio { width: 172px; }
+  .pA .trn .cw { width: 178px; flex-direction: column; align-items: center; padding-top: 0; } .pA .trn .cardio { width: 172px; margin-bottom: -6px; }
   .pA .trn .cs { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; line-height: 1.15; white-space: nowrap; } .pA .trn .cs b { font-size: 18px; }
   .pA .trn::before { content: ''; position: absolute; z-index: -1; left: -60px; right: -50px; top: -40px; bottom: -14px; background: radial-gradient(closest-side at 79% 50%, rgba(10,13,26,.26) 40%, rgba(10,13,26,0)), linear-gradient(90deg, rgba(10,13,26,0), rgba(10,13,26,.22) 18%, rgba(10,13,26,.22) 80%, rgba(10,13,26,0)); -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 90%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 90%, transparent); pointer-events: none; }   /* faint feathered shade, no edge */
   .pA .trn .upd { left: 10px; bottom: 7px; font-size: 13px; }
@@ -352,7 +359,7 @@
   const INTER_EVERY = 10 * 60e3, INTER_FOR = 30e3, CONFETTI_FOR = 90e3;
   const DATA_EVERY = 60e3, WX_EVERY = 15 * 60e3, PHOTO_EVERY = 60e3, RELOAD_EVERY = 6 * 3600e3;
   const GOLD = '#F2B84F';
-  const BUILD = 'desk-v2-20261226-train2';   // bump on every release: tablets reload themselves when this changes
+  const BUILD = 'desk-v2-20261228-heart2';   // bump on every release: tablets reload themselves when this changes
 
   // ---------- Config from URL, remembered on device ----------
   const qs = new URLSearchParams(location.search);
@@ -517,6 +524,7 @@
         return { at: clockNow().getTime() - (k === 'stale' ? 2 : .01) * DAYMS, next: k === 'goal' ? 'Zone 2 — 40 min' : LIFTS[0].name, ex: { 1: [['Hack Squat', '3 sets'], ['Chest Fly (Machine)', '3 sets']] },
           sessions: k === 'empty' ? [] : k === 'goal' ? [L(0, 2, 10), L(0, 3, 10), L(0, 1, 10), L(0, 0, 120, 'Outdoor Walk')] : k === 'over' ? [L(0, 0, 195, 'Indoor Walk')] : [L(0, 2, 10), L(0, 0, 40, 'Indoor Walk')] };
       })(),
+      vo2: qs.get('vo2') ? { v: +qs.get('vo2'), from: 36, goal: 42 } : null,
       gym: [0, 1, 3, 4, 6, 8, 9, 12].map(n => base.getTime() - n * 864e5 + 7 * 3600e3),
       deliveries: qs.get('dl') === '0' ? [] : qs.get('dl') === '1' ? [{ shop: 'Amazon', item: 'eSUN PLA Basic Filament' }] : [{ shop: 'Amazon', item: 'eSUN PLA Basic Filament' }, { shop: 'Amazon', item: 'ArtRIght Multipurpose' }],
       presence: qs.get('fam') ? [{ who: 'Rakesh', place: 'Office', event: 'arrive', at: base.getTime() + 9.4 * 3600e3 }, (qs.get('drive') ? { who: 'Sujatha', place: 'Driving', event: 'arrive', at: Date.now() - 12 * 60e3 } : { who: 'Sujatha', place: 'Home', event: 'arrive', at: base.getTime() + 8 * 3600e3 }), { who: 'Rhea', place: 'Allen', event: 'arrive', at: base.getTime() + 10 * 3600e3 }, { who: 'Lakshita', place: 'School', event: 'leave', at: Date.now() - 20 * 60e3 }] : [],
@@ -1152,6 +1160,12 @@
       (p > .01 ? `<circle cx="32" cy="32" r="${R}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}"></circle>` : '') +
       `</svg><span class="gk"><img src="${FACE.rhea}" alt="" onerror="this.replaceWith('R')"></span></div><span class="gn tn">${Math.round(f.h)}<small>h</small></span></div>`;
   }
+  // VO2 max under the heart: now, one step per point, goal. Reached steps are lit, the next one is outlined. Values come from the backend (vo2 {v, from, goal}), never from this public file.
+  function vo2Html() {
+    const f = data && data.vo2; if (!f || !(f.v > 0) || !(f.goal > f.from)) return '';
+    const n = Math.max(1, Math.min(8, Math.round(f.goal - f.from))), lit = Math.floor((f.v - f.from) / (f.goal - f.from) * n + 1e-6);
+    return `<div class="vo">VO₂ <em>${Math.round(f.v)}</em>${Array.from({ length: n }, (_, i) => `<i class="${i < lit ? 'on' : i === Math.max(0, lit) ? 'nx1' : ''}"></i>`).join('')}<em>${f.goal}</em></div>`;
+  }
   // family time: hours in the last 7 days when Rakesh, Sujatha and Lakshita were at Home together, waking hours only (backend: family {h, goal}). Ring fills toward the goal.
   function familyHtml() {
     const f = data && data.family; if (!f || f.h == null || !(f.goal > 0)) return '';
@@ -1361,7 +1375,6 @@
     const nx = liftNo(next) || (/zone\s*2/i.test(next || '') ? 'Z2' : 0);
     return { done, min, day, status, next: nx, cardio: wk.filter(s => s.z > 0), all: min >= GOAL_MIN && LIFTS.every(l => done[l.n]), week: from };
   }
-  const dialDeg = m => -135 + 1.5 * Math.max(0, Math.min(MAX_MIN, m));
   // ---------- LIFT + CARDIO: drawing ----------
   const T_GOLD = '#EBC466', T_RED = '#E2434C', T_GREY = '#D5D9DF', T_MAIN = '#F0B94B', T_ALSO = '#E9DCC0', T_DONE = '#6FD3A8', T_DONE2 = '#C4E6D8';   // gold = still to come, green = done this week
   // Rakesh's own board artwork, traced: one path per muscle ('_' = the whole body). x = 0 is the body's centre line.
@@ -1377,24 +1390,38 @@
     return `<svg viewBox="-4 0 226 388" role="img" aria-label="${l.t.join(' ')}, ${st.done[l.n] ? 'done' : 'to do'}"><defs><filter id="tsoft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter></defs>${l.t.map((t, i) => `<text x="109" y="${27 + i * 31}" ${x} font-size="34" letter-spacing="1" fill="${st.done[l.n] ? T_DONE : T_GOLD}">${t}</text>`).join('')}` +
       `<g transform="translate(55 64)">${bodySvg(sides[0], l, st.done[l.n])}</g><g transform="translate(163 64)">${bodySvg(sides[1], l, st.done[l.n])}</g>${tag}</svg>`;
   };
-  const pol = (r, deg) => { const a = deg * Math.PI / 180; return [(r * Math.sin(a)).toFixed(2), (-r * Math.cos(a)).toFixed(2)]; };
-  function dialSvg(st) {
-    const tx = (x, y, s, c, t, e = '') => `<text x="${x}" y="${(+y + s * .35).toFixed(1)}" text-anchor="middle" font-size="${s}" font-weight="600" fill="${c}" ${e}>${t}</text>`;
-    let s = `<path d="M${pol(70, 90)}A70 70 0 0 1 ${pol(70, 135)}" fill="none" stroke="${T_RED}" stroke-width="6.5"/>`;
-    for (let m = 0; m <= 180; m += 10) {
-      const big = m % 30 === 0, a = dialDeg(m), [x, y] = pol(70, a), w = big ? 5.4 : 3, h = 5.2;
-      if (m < 150) s += `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="${T_GOLD}" transform="translate(${x} ${y}) rotate(${a})"/>`;
-      else if (!big) s += `<rect x="-.8" y="-4" width="1.6" height="8" fill="#161618" transform="translate(${x} ${y}) rotate(${a})"/>`;
-      if (big) { const [nx, ny] = pol(m === 0 || m === 180 ? 84 : 86, a); s += tx(nx, ny, 15, m >= 150 ? '#FF7D84' : T_GOLD, m); }
-    }
-    for (let i = 0; i <= 7; i++) { const a = dialDeg(i * GOAL_MIN / 7); s += `<path d="M${pol(42, a)}L${pol(58, a)}" stroke="${T_GOLD}" stroke-width="2.6"/>`; }
-    'MTWTFSS'.split('').forEach((d, i) => { const [x, y] = pol(50.5, dialDeg((i + .5) * GOAL_MIN / 7)), now = i + 1 === st.day; s += (now ? `<circle cx="${x}" cy="${y}" r="8.6" fill="${T_GOLD}"/>` : '') + tx(x, y, 14.5, now ? '#161618' : '#F6F0E4', d); });
-    s += tx(41, 23, 12, '#FF7D84', 'GOAL', 'letter-spacing=".6"') + tx(0, 76, 17, '#FF7D84', 'CARDIO', 'letter-spacing="1"');
-    s += `<g class="ndl js-ndl"><path d="M-7.4 0L-2.2 -62Q0 -68 2.2 -62L7.4 0Z" fill="${T_RED}" stroke="#161618" stroke-width="1"/></g>`;
-    s += `<path d="M0 25L-19 6C-28 -5 -21 -19 -10 -19C-5 -19 -1.5 -17 0 -14C1.5 -17 5 -19 10 -19C21 -19 28 -5 19 6Z" fill="${T_RED}" stroke="#161618" stroke-width="1.4" stroke-linejoin="round"/>` + tx(0, -1, 16, '#161618', 'Z2');
-    return `<svg viewBox="-100 -100 200 200" role="img" aria-label="Cardio ${Math.round(st.min)} minutes, ${st.status}">${s}</svg>`;
+  // A cutaway heart that fills with blood from the tip up; full = GOAL_MIN. HEART_Y = height of the surface at 0, 10, 20 ... 150 min, by chamber AREA, so 75 min looks half full.
+  // Chambers are drawn upright in H and tilted by H_T; the blood surface stays level.
+  const H = {
+    ra: 'M-17 -31C-14 -50 -18 -72 -38 -72C-59 -72 -63 -50 -55 -35C-50 -29 -21 -27 -17 -31ZM-41 -36V-16H-25V-36Z',
+    rv: 'M-45 -22C-53 0 -43 24 -25 40C-18 46 -13 41 -14 32C-15 14 -19 -6 -17 -22C-24 -25 -38 -25 -45 -22Z',
+    la: 'M17 -32C22 -28 61 -28 66 -34C72 -50 63 -68 40 -68C18 -68 14 -46 17 -32ZM32 -36V-16H50V-36Z',
+    lv: 'M15 -22C10 -8 10 10 15 28C18 42 20 56 25 66C29 71 37 60 45 44C57 22 63 0 61 -22C52 -26 24 -26 15 -22Z',
+    wall: 'M-52 -27C-61 0 -52 28 -32 48C-16 64 4 82 24 85C40 86 55 66 66 40C77 14 79 -10 72 -28C50 -36 -34 -36 -52 -27Z',
+    ao: 'M20 -14C8 -26 0 -44 1 -72C2 -99 32 -104 43 -86', pa: 'M-6 -58C2 -82 28 -88 62 -84', vc: 'M-42 -66C-43 -78 -43 -88 -42 -102' };
+  const H_T = 'translate(8 6) rotate(-26) scale(.9)';
+  const HEART_Y = [49.8, 35.4, 27, 19.8, 13, 6.4, -0.2, -5.8, -11.4, -16.6, -22, -28.2, -34.2, -43.8, -53.8, -68];
+  const heartY = m => { const k = Math.max(0, Math.min(GOAL_MIN, m)) * 15 / GOAL_MIN, i = Math.min(14, Math.floor(k)); return HEART_Y[i] + (HEART_Y[i + 1] - HEART_Y[i]) * (k - i); };
+  const surfY = m => m <= 0 ? 100 : m >= GOAL_MIN ? -100 : heartY(m);
+  function heartSvg(st) {
+    const full = st.min >= GOAL_MIN, today = GOAL_MIN * st.day / 7, y = heartY(today).toFixed(1), m = Math.round(st.min), t = `transform="${H_T}"`, edge = full ? T_GOLD : '#F6DDD6';
+    const wave = a => { let d = 'M-180 0'; for (let x = -180; x < 270; x += 88) d += `q22 ${-a} 44 0t44 0`; return d + 'V240H-180Z'; };
+    const tube = (d, w, c, lum) => `<path d="${d}" fill="none" stroke="${edge}" stroke-width="${w + 5}"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w + 1.5}"/><path d="${d}" fill="none" stroke="${lum}" stroke-width="${w - 5}"/>`;
+    const dark = '#1A1524', rich = '#F0404C', deep = '#A32A4E';
+    const line = full || m >= today ? '' : `<g clip-path="url(#hAll)"><path d="M-100 ${y}H100" stroke="${T_GOLD}" stroke-width="2.8" stroke-dasharray="6 5"/></g>`;   // today's finish line; gone once crossed
+    return `<svg viewBox="-100 -100 200 200" role="img" aria-label="Cardio ${m} of ${GOAL_MIN} minutes, ${st.status}"><defs>` +
+      `<clipPath id="hR"><path ${t} d="${H.ra}${H.rv}"/></clipPath><clipPath id="hL"><path ${t} d="${H.la}${H.lv}"/></clipPath><clipPath id="hAll"><path ${t} d="${H.ra}${H.rv}${H.la}${H.lv}"/></clipPath>` +
+      `<linearGradient id="hW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D98078"/><stop offset="1" stop-color="#A84A50"/></linearGradient></defs><g class="hrt js-hrt">` +
+      `<g ${t}>${tube(H.vc, 17, '#7C7FA6', full ? deep : dark)}${tube(H.pa, 15, '#7C7FA6', full ? deep : dark)}` +
+      `<path d="${H.ra}${H.la}" fill="none" stroke="${edge}" stroke-width="15" stroke-linejoin="round"/><path d="${H.wall}" fill="none" stroke="${edge}" stroke-width="6"/><path d="${H.ra}${H.la}" fill="url(#hW)" stroke="#C46C68" stroke-width="10" stroke-linejoin="round"/>` +
+      `${tube(H.ao, 18, '#D9736E', full ? rich : dark)}<path d="${H.wall}" fill="url(#hW)"/><path d="M21 -15C11 -25 4 -38 1.5 -56" fill="none" stroke="${full ? rich : dark}" stroke-width="12"/>` +
+      `<g fill="none" stroke="#7E2F3A" stroke-opacity=".38" stroke-width="1.5" stroke-linecap="round"><path d="M-10 -20C-10 4 -8 26 4 50M-3 -22C-4 4 -1 28 10 60M5 -20C2 4 5 28 14 54M68 -14C68 8 60 30 48 50M20 77C6 72 -10 58 -22 46"/></g>` +
+      `<path d="${H.ra}${H.rv}${H.la}${H.lv}" fill="${dark}"/></g>` +
+      `<g clip-path="url(#hR)"><g class="blood js-blood"><path class="wv" d="${wave(5)}" fill="${deep}"/></g></g><g clip-path="url(#hL)"><g class="blood js-blood"><path class="wv" d="${wave(5)}" fill="${rich}"/></g></g>${line}` +
+      `<g ${t} fill="none" stroke="#F6DDD6" stroke-width="2.4" stroke-linecap="round"><path d="M-42 -27L-35 -17M-24 -27L-31 -17M31 -27L39 -15M51 -27L43 -15"/></g></g>` +
+      `<text x="-97" y="78" font-size="42" font-weight="600" fill="#fff">${m}</text><text x="-96" y="96" font-size="16" font-weight="500" fill="#fff" fill-opacity=".92">${full ? 'min' : 'of ' + GOAL_MIN}</text></svg>`;
   }
-  let trnKey = '', trnDeg = -135, trnDone = null;
+  let trnKey = '', trnMin = 0, trnDone = null;
   function trnUpdated(ms, now) {
     if (!ms) return 'Waiting for Liftin';
     const d = new Date(ms + IST), hhmm = `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`, days = Math.floor((now + IST) / DAYMS) - Math.floor((ms + IST) / DAYMS);
@@ -1410,14 +1437,15 @@
     const el = $('.js-trn'), tr = data && data.training; if (!el) return;
     $('#stage').classList.toggle('pA', !!tr); if (!tr) { el.hidden = true; return; } el.hidden = false;   // no data from the backend: the panel looks as it did before
     requestAnimationFrame(trnDimSun);
-    const now = nowD.getTime(), st = trainWeek(tr.sessions, tr.next, now), key = JSON.stringify([st, tr.at, istDay(now)]);
+    const now = nowD.getTime(), st = trainWeek(tr.sessions, tr.next, now), key = JSON.stringify([st, tr.at, istDay(now), data.vo2]);
     if (key === trnKey) return; trnKey = key;
     const cat = /catch/.test(st.status) ? ' q' : '';
     el.innerHTML = `<div class="w lift"><div class="cols">${LIFTS.map(l => `<div class="col${st.next === l.n ? ' nx' : ''}" data-l="${l.n}">${liftSvg(l, st)}</div>`).join('')}</div></div>` +
-      `<div class="w cw${st.next === 'Z2' ? ' nx' : ''}" data-l="z"><div class="cardio">${dialSvg(st)}</div><div class="cs"><b>${Math.round(st.min)} min</b><span class="${cat}">${st.status}</span></div></div><div class="upd">${trnUpdated(tr.at, now)}</div>`;
+      `<div class="w cw${st.next === 'Z2' ? ' nx' : ''}" data-l="z"><div class="cardio">${heartSvg(st)}</div><div class="cs"><span class="${cat}">${st.status}</span>${vo2Html()}</div></div><div class="upd">${trnUpdated(tr.at, now)}</div>`;
     if (trnDone) LIFTS.forEach(l => { if (st.done[l.n] && !trnDone[l.n]) el.querySelector(`[data-tick="${l.n}"]`).classList.add('pop'); });
     trnDone = st.done;
-    const nd = $('.js-ndl'); nd.style.transition = 'none'; nd.style.transform = `rotate(${trnDeg}deg)`; nd.getBoundingClientRect(); nd.style.transition = ''; trnDeg = dialDeg(st.min); nd.style.transform = `rotate(${trnDeg}deg)`;
+const hs = $('.js-hrt'); el.querySelectorAll('.js-blood').forEach(bl => { bl.style.transition = 'none'; bl.style.transform = `translateY(${surfY(trnMin)}px)`; bl.getBoundingClientRect(); bl.style.transition = ''; bl.style.transform = `translateY(${surfY(st.min)}px)`; });
+    if (st.min > trnMin) hs.classList.add(st.min >= GOAL_MIN && trnMin < GOAL_MIN ? 'beat8' : 'beat'); trnMin = st.min;   // three calm beats when minutes are added, eight when full, then still
     if (st.all) trnCelebrate(st.week);
   }
   function trnCelebrate(week) {   // once per week, 6 seconds
