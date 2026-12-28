@@ -45,7 +45,7 @@
     <div id="last"></div>
     <details>
       <summary>Apple Watch cardio links</summary>
-      <p>One Shortcuts automation per link: Apple Watch Workout, then Get Contents of URL with the link pasted in, set to run without asking.</p>
+      <p>Two shortcuts, one per link. Trigger: Apple Watch Workout, Any Workout. Action: Get Contents of URL with the link pasted in, set to run without asking.</p>
       <div id="watch"></div>
     </details>
   </div>
@@ -97,8 +97,8 @@
     list.appendChild(b);
   });
 
-  // Links for the panel's CARDIO dial. Built from the key stored on this phone; nothing secret is in this file.
-  var WATCH = [['Any workout: Is Started', 'start', '']].concat(['Indoor Walk', 'Outdoor Walk', 'Indoor Cycle', 'Elliptical'].map(function (t) { return [t + ': Is Ended', 'end', t]; }));
+  // Links for the panel's cardio heart. Built from the key stored on this phone; nothing secret is in this file.
+  var WATCH = [['Any workout: Starts', 'start', ''], ['Any workout: Ends', 'end', 'Workout']];
   WATCH.forEach(function (w) {
     var b = document.createElement('button');
     b.innerHTML = '<span>' + w[0] + '</span><small>Copy link</small>';
