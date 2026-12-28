@@ -260,12 +260,12 @@
   .trn .pop { animation: tpop .6s cubic-bezier(.3, 1.6, .5, 1); }
   @keyframes tpop { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
   /* placement A: under the headline; weather moves up beside the counter tile */
-  .pA .trn { left: calc(var(--u)*5 - 6px); bottom: 78px; height: 218px; gap: 6px; }
-  .pA .trn .lift { flex: none; width: 306px; height: 182px; margin-top: 8px; padding: 0; } .pA .trn .cols { gap: 3px; }
-  .pA .trn .cw { width: 178px; flex-direction: column; align-items: center; padding-top: 0; } .pA .trn .cardio { width: 172px; margin-bottom: -6px; }
-  .pA .trn .cs { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; line-height: 1.15; white-space: nowrap; } .pA .trn .cs b { font-size: 18px; }
+  .pA .trn { left: calc(var(--u)*5 - 6px); bottom: 78px; height: 168px; gap: 4px; }
+  .pA .trn .lift { flex: none; width: 236px; height: 141px; margin-top: 5px; padding: 0; } .pA .trn .cols { gap: 3px; }
+  .pA .trn .cw { width: 142px; flex-direction: column; align-items: center; padding-top: 0; } .pA .trn .cardio { width: 132px; margin-bottom: -5px; }
+  .pA .trn .cs { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; line-height: 1.15; white-space: nowrap; } .pA .trn .cs b { font-size: 15px; } .pA .trn .vo { font-size: 12px; gap: 3px; margin-top: 2px; } .pA .trn .vo i { width: 7px; height: 7px; }
   .pA .trn::before { content: ''; position: absolute; z-index: -1; left: -60px; right: -50px; top: -40px; bottom: -14px; background: radial-gradient(closest-side at 79% 50%, rgba(10,13,26,.26) 40%, rgba(10,13,26,0)), linear-gradient(90deg, rgba(10,13,26,0), rgba(10,13,26,.22) 18%, rgba(10,13,26,.22) 80%, rgba(10,13,26,0)); -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 90%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 90%, transparent); pointer-events: none; }   /* faint feathered shade, no edge */
-  .pA .trn .upd { left: 10px; bottom: 7px; font-size: 13px; }
+  .pA .trn .upd { left: 8px; bottom: 3px; font-size: 12px; }
   .pA:not(.night) .sc-city { -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.16) 500px, #000 640px); mask-image: linear-gradient(90deg, rgba(0,0,0,.16) 500px, #000 640px); }   /* skyline stays, softened behind the widgets */
   .pA:not(.night) .hw { left: calc(var(--u)*23.6); bottom: auto; top: calc(var(--u)*33); gap: 4px; }
   .pA:not(.night) .hw .wd { font-size: calc(var(--u)*6); } .pA:not(.night) .hw .we { font-size: 34px; } .pA:not(.night) .hw .bdg { height: 30px; font-size: 17px; }
@@ -360,7 +360,7 @@
   const INTER_EVERY = 10 * 60e3, INTER_FOR = 30e3, CONFETTI_FOR = 90e3;
   const DATA_EVERY = 60e3, WX_EVERY = 15 * 60e3, PHOTO_EVERY = 60e3, RELOAD_EVERY = 6 * 3600e3;
   const GOLD = '#F2B84F';
-  const BUILD = 'desk-v2-20261228-heart3';   // bump on every release: tablets reload themselves when this changes
+  const BUILD = 'desk-v2-20261228-heart4';   // bump on every release: tablets reload themselves when this changes
 
   // ---------- Config from URL, remembered on device ----------
   const qs = new URLSearchParams(location.search);
