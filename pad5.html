@@ -267,7 +267,7 @@
   .pA .trn::before { content: ''; position: absolute; z-index: -1; left: -60px; right: -50px; top: -40px; bottom: -14px; background: radial-gradient(closest-side at 79% 50%, rgba(10,13,26,.26) 40%, rgba(10,13,26,0)), linear-gradient(90deg, rgba(10,13,26,0), rgba(10,13,26,.22) 18%, rgba(10,13,26,.22) 80%, rgba(10,13,26,0)); -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 90%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 90%, transparent); pointer-events: none; }   /* faint feathered shade, no edge */
   .pA .trn .upd { left: 8px; bottom: 3px; font-size: 12px; }
   .pA:not(.night) .sc-city { -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.16) 500px, #000 640px); mask-image: linear-gradient(90deg, rgba(0,0,0,.16) 500px, #000 640px); }   /* skyline stays, softened behind the widgets */
-  .pA:not(.night) .hw { left: calc(var(--u)*23.6); bottom: auto; top: calc(var(--u)*33); gap: 4px; }
+  .pA:not(.night) .hw { position: relative; left: auto; bottom: auto; top: auto; gap: 4px; align-items: center; }   /* under the presence grid */
   .pA:not(.night) .hw .wd { font-size: calc(var(--u)*6); } .pA:not(.night) .hw .we { font-size: 34px; } .pA:not(.night) .hw .bdg { height: 30px; font-size: 17px; }
   #tsheet .sh { font-family: Fredoka, Nunito, system-ui, sans-serif; width: calc(var(--u)*70); background: #0F0F12; }
   #tsheet .sh-hd { font-family: inherit; font-weight: 600; color: #CBA43F; }
@@ -284,6 +284,78 @@
   #tsheet .stp { display: flex; align-items: center; gap: 10px; font-size: 22px; } #tsheet .stp b { min-width: 86px; text-align: center; font-weight: 600; }
   #tsheet .go { flex: 1 0 200px; min-height: 60px; background: #6FD3A8; color: #10201A; font-weight: 600; font-size: 24px; }
   #tsheet .x { min-height: 44px; margin-left: 14px; padding: 0 16px; font-size: 17px; color: #D5D9DF; }
+  /* DREAMS (28 Dec 2026): two crests under the date with days to go; a face travels round the ring. Tap = full-screen animation. Names, dates and pictures come from panel_config. */
+  .hd { min-height: calc(var(--u)*38.6); }
+  .hd > div:first-child { min-width: calc(var(--u)*41); }
+  .goals.js-goals { top: calc(100% + var(--u)*1.3); display: flex; gap: calc(var(--u)*2.2); }
+  .famcol { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*1); }
+  .fam { --av: calc(var(--u)*9); grid-auto-rows: calc(var(--av) + var(--u)*3.9); margin-left: 0; }
+  .fam .pp { gap: calc(var(--u)*.6); } .fam .since { font-size: calc(var(--u)*2.1); }
+  .k1h { position: relative; z-index: 5; } .k1h:empty { display: none; } .k1h .gl .gr { width: calc(var(--u)*5); height: calc(var(--u)*5); } .k1h .gl .gn { font-size: calc(var(--u)*3.4); }
+  .dr { width: calc(var(--u)*18.4); cursor: pointer; text-align: center; }
+  .dr .dn { font-family: var(--serif); font-variation-settings: 'opsz' 48; font-size: calc(var(--u)*3.9); line-height: 1; margin-top: calc(var(--u)*.7); }
+  .dr .dn small { font-family: Inter, system-ui, sans-serif; font-size: calc(var(--u)*1.8); color: var(--dim); margin-left: .35em; }
+  .orb { position: relative; width: 100%; aspect-ratio: 1; }
+  .orb > svg.rg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .orb .cr { position: absolute; inset: 7.5%; border-radius: 50%; overflow: hidden; }
+  .cr img, .cr .cdisc, .cr .cup, .cr svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  .cr .cdisc { clip-path: circle(35.8% at 50% 50%); }
+  .cr.orbit .cup { clip-path: inset(0 0 25.3% 0); } .cr.gear .cup { clip-path: inset(0 0 24.4% 0); }
+  .cr .cgear { transform-origin: 50% 40.3%; } .cr .cflo { transform-origin: 50% 42.6%; }
+  .cr .el { opacity: 0; offset-rotate: 0deg; }
+  .cr .cshine { position: absolute; inset: 0; background: linear-gradient(105deg, rgba(255,255,255,0) 42%, rgba(255,255,255,.75) 50%, rgba(255,255,255,0) 58%); transform: translateX(-100%); }
+  .cr .clb { position: absolute; inset: 0; display: none; place-items: center; font-weight: 600; font-size: calc(var(--u)*2.8); background: rgba(255,255,255,.08); }
+  .cr.noimg .clb { display: grid; } .cr.noimg > :not(.clb) { display: none; }
+  .trv { position: absolute; inset: 0; transform: rotate(var(--a)); pointer-events: none; }
+  .trv span { position: absolute; left: 50%; top: 2.5%; width: 23%; height: 23%; margin: -11.5% 0 0 -11.5%; border-radius: 50%; transform: rotate(calc(-1*var(--a))); box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0,0,0,.45); overflow: hidden; background: #26364a; }
+  .trv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @property --rv { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+  @keyframes dSpin { to { transform: rotate(360deg); } }
+  @keyframes dTooth { to { transform: rotate(110.77deg); } }   /* four of thirteen teeth, so it stops looking exactly as it started */
+  @keyframes dOrbit { 0% { offset-distance: 0%; opacity: 0; } 8%, 90% { opacity: 1; } 100% { offset-distance: 200%; opacity: 0; } }
+  @keyframes dOrbitL { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  @keyframes dBloom { 0% { transform: scale(1); } 25% { transform: scale(.55); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+  @keyframes dShine { to { transform: translateX(100%); } }
+  @keyframes dTrv { from { transform: rotate(0deg); } }
+  .dr.go .cgear { animation: dTooth 9s cubic-bezier(.4,0,.2,1); }
+  .dr.go .cflo { animation: dBloom 4s ease-in-out 1s; }
+  .dr.go .el { animation: dOrbit 9s linear; }
+  .dr.go .cshine { animation: dShine 1.6s ease-in-out 7s; }
+  .dr.go .trv, .dr.go .trv span { animation: dTrv 2.6s cubic-bezier(.3,0,.2,1); }
+  .still .dr.go * { animation: none !important; }
+  /* full-screen moment */
+  #dream { position: absolute; inset: 0; z-index: 9; overflow: hidden; background: linear-gradient(180deg, #070B1C, #111B3A 60%, #1C2A4E); opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s .8s; }
+  #dream.on { opacity: 1; visibility: visible; transition: opacity .8s ease; }
+  #dream .dawn { position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, #24386E 0%, #6C5F98 45%, #E08F72 80%, #F6C56F 100%); animation: dIn 9s ease-out 1.5s forwards; }
+  #dream .halo { position: absolute; left: -36px; top: -10px; width: 880px; height: 880px; background: radial-gradient(closest-side, rgba(255,214,140,.5), rgba(255,214,140,0)); transform: scale(.4); opacity: 0; animation: dHalo 7s ease-out 1s forwards; }
+  #dream .st { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; animation: dOut 6s ease-in 2s forwards; }
+  #dream .orb { position: absolute; left: 104px; top: 130px; width: 600px; height: 600px; }
+  #dream .txt { position: absolute; z-index: 2; left: 768px; right: 40px; top: 50%; transform: translateY(-50%); text-shadow: 0 2px 14px rgba(10,14,36,.5); }
+  #dream .nm { font-size: 34px; font-weight: 500; opacity: 0; animation: dUp .9s ease-out .8s forwards; }
+  #dream .big { font-family: var(--serif); font-variation-settings: 'opsz' 100; font-weight: 300; font-size: 168px; line-height: 1; letter-spacing: -5px; margin: 6px 0 2px; opacity: 0; animation: dUp .9s ease-out 1.1s forwards; }
+  #dream .to { font-size: 30px; opacity: 0; animation: dUp .9s ease-out 1.5s forwards; }
+  #dream .to b { display: block; font-weight: 600; font-size: 34px; margin-top: 4px; }
+  #dream .ln { font-family: var(--serif); font-size: 36px; line-height: 1.25; margin-top: 44px; opacity: 0; animation: dUp 1.2s ease-out 6s forwards; }
+  #dream .sp { position: absolute; bottom: -12px; border-radius: 50%; background: #FFE2A0; opacity: 0; animation: dRise 6s ease-out both; }
+  #dream .cr { animation: dPop 1.1s cubic-bezier(.2,1.2,.4,1) both; }
+  #dream .rg .pg { animation: dDraw 3.4s cubic-bezier(.3,0,.2,1) 1.2s backwards; }
+  #dream .trv, #dream .trv span { animation: dTrv 3.4s cubic-bezier(.3,0,.2,1) 1.2s backwards; }
+  #dream .crib { -webkit-mask-image: conic-gradient(#000 var(--rv), transparent 0); mask-image: conic-gradient(#000 var(--rv), transparent 0); animation: dReveal 2.6s ease-in-out .9s backwards; }
+  #dream .cup img { animation: dBuild 2.4s cubic-bezier(.2,.7,.2,1) 1.8s backwards; }
+  #dream .cgear { animation: dGearIn 1.6s cubic-bezier(.2,.8,.3,1) .8s backwards, dSpin 26s linear 2.4s infinite; }
+  #dream .cflo { animation: dGrow 2s cubic-bezier(.3,1.5,.5,1) 3.9s backwards; }
+  #dream .el { opacity: 0; animation: dOrbitL 5s linear infinite, dIn .8s 3.8s forwards; }
+  #dream .cshine { animation: dShine 1.8s ease-in-out 6.4s; }
+  @keyframes dIn { to { opacity: 1; } } @keyframes dOut { to { opacity: 0; } }
+  @keyframes dUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes dHalo { to { transform: scale(1); opacity: 1; } }
+  @keyframes dPop { from { transform: scale(.6); opacity: 0; } }
+  @keyframes dDraw { from { stroke-dasharray: 0 1000; } }
+  @keyframes dReveal { from { --rv: 0deg; } }
+  @keyframes dBuild { from { transform: translateY(62%); } }
+  @keyframes dGearIn { from { transform: rotate(-150deg) scale(0); } }
+  @keyframes dGrow { from { transform: scale(0); } }
+  @keyframes dRise { 0% { transform: none; opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(-820px); opacity: 0; } }
 </style>
 </head>
 <body>
@@ -293,8 +365,7 @@
     <div class="left">
       <div class="hd">
         <div><div class="clock tn js-clock"></div><div class="date js-date"></div><div class="goals js-goals"></div></div>
-        <div class="fam js-fam" hidden></div>
-        <div class="hw js-wx"></div>
+        <div class="famcol js-famcol"><div class="fam js-fam" hidden></div><div class="hw js-wx"></div><div class="k1h js-k1h"></div></div>
       </div>
       <div class="hero js-hero"></div>
     </div>
@@ -341,6 +412,7 @@
     <div class="js-i-next" style="position:absolute;right:48px;bottom:72px;display:flex;align-items:center;gap:14px;font-size:28px;color:#EDE6DA"></div>
     <div class="ibar js-i-bar"></div>
   </div>
+  <div id="dream"></div>
   <div id="confetti"></div>
   <div id="dim"></div>
   <div class="status js-status"></div>
@@ -351,7 +423,7 @@
 <script>
 (() => {
   // ---------- Settings ----------
-  // Personal settings (names, home area, usual times, place names, goals) are NOT in this public file.
+  // Personal settings (names, home area, usual times, place names, goals, crests) are NOT in this public file.
   // They live in the private Sheet (Settings row "panel_config") and arrive with the keyed data as `panel`.
   const NIGHT_FROM = 24, NIGHT_TO = 6;                   // night mode 00:00-06:00 (24 = midnight): dim / pause photo extras between these hours
   const DAY_LEVEL = -1, NIGHT_LEVEL = 25, NIGHT_CAP = 60; // Fully brightness: 0-255, -1 = device default
@@ -360,7 +432,7 @@
   const INTER_EVERY = 10 * 60e3, INTER_FOR = 30e3, CONFETTI_FOR = 90e3;
   const DATA_EVERY = 60e3, WX_EVERY = 15 * 60e3, PHOTO_EVERY = 60e3, RELOAD_EVERY = 6 * 3600e3;
   const GOLD = '#F2B84F';
-  const BUILD = 'desk-v2-20261228-heart4';   // bump on every release: tablets reload themselves when this changes
+  const BUILD = 'desk-v2-20261228-dream1';   // bump on every release: tablets reload themselves when this changes
 
   // ---------- Config from URL, remembered on device ----------
   const qs = new URLSearchParams(location.search);
@@ -522,7 +594,7 @@
       family: { h: +(qs.get('famh') || 23), goal: 40 },
       kid1: { h: +(qs.get('kid1h') || 71), max: 112 },
       panel: { lat: 28.61, lon: 77.21, people: { parent: { k: 'me' }, partner: { k: 'adult2', away: '👩🏽‍💻' }, asha: { k: 'kid1', driveH: 1 }, nila: { k: 'kid2' } }, places: [],
-        goals: [{ k: 'EX1', d: '2027-06-01', from: '2026-06-01', c: '#7FD6C4' }, { k: 'EX2', d: '2029-01-01', from: '2026-06-01', c: '#AEB8FF' }] },
+        dreams: [{ who: 'kid1', name: 'Asha', k: 'ONE', t: 'College One', d: '2029-06-30', from: '2026-06-01', c: '#F08A3C', fx: 'orbit', img: [] }, { who: 'kid2', name: 'Nila', k: 'TWO', t: 'College Two', d: '2029-06-30', from: '2026-06-01', c: '#4FA3E8', fx: 'gear', img: [] }] },
       training: (() => {   // &trn=empty|goal|over|stale previews those weeks
         const w = weekStart(clockNow().getTime()), k = qs.get('trn'), L = (d, n, z, t) => ({ t: w + d * DAYMS + 7 * 3600e3, n, z: z * 60, ...(t ? { k: t } : {}) });
         return { at: clockNow().getTime() - (k === 'stale' ? 2 : .01) * DAYMS, next: k === 'goal' ? 'Zone 2 — 40 min' : LIFTS[0].name, ex: { 1: [['Hack Squat', '3 sets'], ['Chest Fly (Machine)', '3 sets']] },
@@ -914,8 +986,8 @@
     const alt = Math.sin(Math.PI * f), body = $('.js-sc-body'), ph = moonPhase(nowD);
     const k0 = sc.getBoundingClientRect().width / W || 1, s0 = sc.getBoundingClientRect(), R = 58;
     const edge = (el, last) => { if (!el) return 0; const t = last ? el.lastElementChild || el : el, rg = document.createRange(); rg.selectNodeContents(t); return (rg.getBoundingClientRect().right - s0.left) / k0; };
-    const heroR = Math.max(edge($('.htitle')), edge($('.hmeta'), true)), hwR = ($('.hw').getBoundingClientRect().right - s0.left) / k0, photoL = ($('.js-photo').getBoundingClientRect().left - s0.left) / k0;
-    const x1 = photoL - R - 16, x0 = Math.min(x1, Math.max(hwR + R + 24, heroR + R + 28, 300)), famEl = $('.js-fam'), famB = famEl && !famEl.hidden ? (famEl.getBoundingClientRect().bottom - s0.top) / k0 : 0, peak = Math.max(R + 66, .15 * H, famB ? famB + R + 12 : 0);   // sun/moon arc never dips under the family grid
+    const heroR = Math.max(edge($('.htitle')), edge($('.hmeta'), true)), hwEl = $('.pA:not(.night) .dr:last-child') || $('.hw'), hwR = (hwEl.getBoundingClientRect().right - s0.left) / k0, photoL = ($('.js-photo').getBoundingClientRect().left - s0.left) / k0;
+    const x1 = photoL - R - 16, x0 = Math.min(x1, Math.max(hwR + R + 24, heroR + R + 28, 300)), famEl = $('.js-famcol'), famB = famEl && famEl.offsetHeight ? (famEl.getBoundingClientRect().bottom - s0.top) / k0 : 0, peak = Math.max(R + 66, .15 * H, famB ? famB + R + 12 : 0);   // sun/moon arc never dips under the family grid
     const bx = x0 + (x1 - x0) * f, by = HOR - alt * (HOR - peak) - 6;
     const key = isDay ? 'sun' : 'moon' + Math.round(ph * 60);
     if (body.dataset.k !== key) { body.dataset.k = key; body.innerHTML = isDay ? '<i class="bgl"></i><i class="bco"></i>' : `<i class="bgl"></i>${moonSvg(ph)}`; }
@@ -1136,19 +1208,63 @@
 
   function isNight() { const h = clockNow().getHours(); return h >= NIGHT_FROM || h < NIGHT_TO; }
 
-  // long-range goals: a tile each under the date. The ring FILLS as the journey progresses (from `from` to `d`): progress, not a clock running out.
-  // The goals (label, date, start, colour) come from panel_config.
-  function goalsHtml(now) {
-    const d0 = new Date(now); d0.setHours(0, 0, 0, 0);
-    const day = s => new Date(s + 'T00:00:00').getTime(), R = 27, C = 2 * Math.PI * R;
-    return (panel().goals || []).map(g => {
-      const n = Math.round((day(g.d) - d0) / 864e5); if (n < 0) return '';
-      const p = Math.min(1, Math.max(0, (d0 - day(g.from)) / (day(g.d) - day(g.from))));
-      return `<div class="gl"><div class="gr"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="${hexA(g.c, .22)}" stroke-width="6"></circle>` +
-        `<circle cx="32" cy="32" r="${R}" fill="none" stroke="${g.c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}"></circle></svg>` +
-        `<span class="gk" style="color:${g.c}">${g.k}</span></div><span class="gn tn">${n}</span></div>`;
-    }).join('');
+  // ---------- Dreams: two crests with days to go ----------
+  // panel_config.dreams = [{ who: 'kid1', name, k: short label, t: line under the days, d: target date, from, c: ring colour, fx: 'orbit'|'gear', img: [Drive ids] }]
+  //   orbit: [base, ribbons, front]    gear: [base, gear, flower, front]
+  // panel_config.dreamAt = ['HH:MM', ...] plays the full-screen version by itself at those times.
+  const DREAM_FOR = 14e3, DREAM_EVERY = 10 * 60e3, DREAM_GO = 9500;
+  const DREAM_LINES = ['One good day at a time.', 'Stay curious. The rest follows.', 'Small steps, taken often.', 'Every question you ask counts.', 'Rest well. Then go again.', 'You are closer than yesterday.', 'Enjoy the hard ones. They teach the most.'];
+  const O1 = 'M1024 432C1110 520 1262 790 1266 1030C1268 1200 1180 1400 1024 1400C868 1400 780 1200 782 1030C786 790 938 520 1024 432Z';
+  const O2 = 'M1530 722C1500 850 1400 1040 1270 1165C1130 1300 800 1400 518 1318C548 1190 648 1000 778 890C920 760 1250 650 1530 722Z';
+  const O3 = 'M518 722C548 850 648 1040 778 1165C918 1300 1248 1400 1530 1318C1500 1190 1400 1000 1270 890C1128 760 798 650 518 722Z';
+  let dreamKey = '', dreamLast = 0, dreamT = null, dreamQ = [], dreamMin = '', dreamGoT = null;
+  const dreamDays = (g, now) => { const d0 = new Date(now); d0.setHours(0, 0, 0, 0); const day = x => new Date(x + 'T00:00:00').getTime(); const n = Math.round((day(g.d) - d0) / 864e5), tot = Math.round((day(g.d) - day(g.from)) / 864e5); return { n, tot, p: Math.min(1, Math.max(0, 1 - n / tot)) }; };
+  const dreams = now => (panel().dreams || []).map(g => ({ ...g, ...dreamDays(g, now) })).filter(g => g.n >= 0);
+  function crestHtml(g, w) {
+    const im = g.img || [], pic = (i, c) => `<img class="${c}" src="${thumb(im[i], w)}" alt="" draggable="false" onerror="this.closest('.cr').classList.add('noimg')">`;
+    const el = (d, c, t) => `<circle class="el" r="26" fill="${c}" stroke="#fff" stroke-width="9" style="offset-path:path('${d}');animation-delay:${t}"></circle>`;
+    const mid = !im.length ? '' : g.fx === 'gear'
+      ? pic(0, '') + `<div class="cdisc">${pic(1, 'cgear')}${pic(2, 'cflo')}<div class="cup">${pic(3, '')}</div></div>`
+      : pic(0, '') + pic(1, 'crib') + `<svg viewBox="156 156 1736 1736">${el(O1, '#F2B84F', '')}${el(O2, '#0E8FA6', '')}${el(O3, '#25B592', '')}</svg><div class="cdisc"><div class="cup">${pic(2, '')}</div></div>`;
+    const R = 95, C = 2 * Math.PI * R;
+    return `<div class="orb" style="--a:${(g.p * 360).toFixed(1)}deg"><div class="cr ${g.fx === 'gear' ? 'gear' : 'orbit'}${im.length ? '' : ' noimg'}">${mid}<i class="cshine"></i><span class="clb">${esc(g.k)}</span></div>` +
+      `<svg class="rg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="${R}" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="4"></circle>` +
+      `<circle class="pg" cx="100" cy="100" r="${R}" fill="none" stroke="${g.c}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="${(C * g.p).toFixed(1)} 1000"></circle>` +
+      `<path d="M100 -6l3.4 7.2 7.8 1-5.7 5.4 1.4 7.8L100 11.6l-6.9 3.8 1.4-7.8-5.7-5.4 7.8-1z" fill="${GOLD}" stroke="#17130F" stroke-opacity=".35" stroke-width=".8"></path></svg>` +
+      `<div class="trv"><span><img src="${FACE[g.who] || ''}" alt="" onerror="this.remove()"></span></div></div>`;
   }
+  function paintDreams(now) {
+    const el = $('.js-goals'), gs = isNight() ? [] : dreams(now), key = JSON.stringify(gs);
+    if (key !== dreamKey) {   // rebuilt only when a day passes or the settings change, so a running animation is never cut
+      dreamKey = key; dreamLast = Date.now();
+      el.innerHTML = gs.map((g, i) => `<div class="dr" data-i="${i}" role="button" aria-label="${esc(g.name || g.k)}: ${g.n} days to ${esc(g.k)}">${crestHtml(g, 400)}<div class="dn tn">${g.n}<small>${g.n === 1 ? 'day' : 'days'}</small></div></div>`).join('');
+      if (gs.length) setTimeout(dreamGo, 1500);
+    }
+    if (gs.length && Date.now() - dreamLast > DREAM_EVERY) dreamGo();
+    const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    if (data && hhmm !== dreamMin) { dreamMin = hhmm; if (!DEMO && (panel().dreamAt || []).includes(hhmm) && !$('#sheet.on, #tsheet.on')) playDreams(gs); }
+  }
+  function dreamGo() {   // the small crests move for a few seconds, then rest
+    dreamLast = Date.now(); if (document.hidden || $('#dream').classList.contains('on')) return;
+    const all = document.querySelectorAll('.dr'); all.forEach(x => x.classList.add('go'));
+    clearTimeout(dreamGoT); dreamGoT = setTimeout(() => document.querySelectorAll('.dr').forEach(x => x.classList.remove('go')), DREAM_GO);
+  }
+  function playDreams(list) { if (!list.length) return; dreamQ = list.slice(); nextDream(); }
+  function nextDream() {
+    const g = dreamQ.shift(), box = $('#dream'); clearTimeout(dreamT);
+    if (!g) { box.classList.remove('on'); dreamT = setTimeout(() => { box.innerHTML = ''; }, 900); return; }
+    const line = DREAM_LINES[(g.n + (g.who === 'kid2' ? 3 : 0)) % DREAM_LINES.length], rnd = (i, m) => (i * 7919 + 13) % m;
+    box.innerHTML = `<div class="dawn"></div>${Array.from({ length: 44 }, (_, i) => `<i class="st" style="left:${rnd(i, 1200)}px;top:${rnd(i * 3 + 1, 560)}px;opacity:${.35 + i % 5 * .13}"></i>`).join('')}<div class="halo"></div>${crestHtml(g, 720)}` +
+      `<div class="txt"><div class="nm">${esc(g.name || '')}</div><div class="big tn">${g.tot}</div><div class="to">${g.n === 1 ? 'day' : 'days'} to<b>${esc(g.t || g.k)}</b></div><div class="ln">${esc(line)}</div></div>` +
+      Array.from({ length: 18 }, (_, i) => `<i class="sp" style="left:${40 + rnd(i, 1120)}px;width:${5 + i % 4 * 2}px;height:${5 + i % 4 * 2}px;animation-delay:${(5.5 + i * .16).toFixed(2)}s"></i>`).join('');
+    box.classList.add('on');
+    const num = box.querySelector('.big'), t0 = performance.now() + 1200;   // days roll down from the whole journey to today's number, in step with the ring
+    const roll = t => { if (!num.isConnected) return; const k = Math.min(1, Math.max(0, (t - t0) / 3200)), e = 1 - Math.pow(1 - k, 3); num.textContent = Math.round(g.tot - (g.tot - g.n) * e); if (k < 1) requestAnimationFrame(roll); };
+    requestAnimationFrame(roll);
+    dreamT = setTimeout(nextDream, DREAM_FOR);
+  }
+  $('.js-goals').addEventListener('click', e => { const d = e.target.closest('.dr'); if (d) playDreams([dreams(clockNow())[+d.dataset.i]].filter(Boolean)); });
+  $('#dream').addEventListener('click', () => { dreamQ = []; nextDream(); });
 
   // one person's own counter: hours at home in the last 7 days (backend: kid1 {h, max}); ring = share of waking hours, portrait inside
   function kid1Html() {
@@ -1201,7 +1317,8 @@
   // date line + goal tiles; also called from render(), so new data shows without waiting for the next minute
   function paintHead(now) {
     set('.js-date', isNight() ? '' : `${DAYS[now.getDay()].slice(0, 3)} ${now.getDate()} ${MONTHS[now.getMonth()].slice(0, 3)}` + deliveriesHtml() + healthHtml());
-    set('.js-goals', isNight() ? '' : goalsHtml(now) + kid1Html());   // family-time tile (familyHtml) retired 21 Dec 2026
+    paintDreams(now);
+    set('.js-k1h', isNight() ? '' : kid1Html());   // family-time tile (familyHtml) retired 21 Dec 2026
   }
 
   let lastMinute = -1;
