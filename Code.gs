@@ -1,4 +1,7 @@
 /**
+ * PUBLIC COPY, for reference only: family names, school, times, Wi-Fi name and IDs are placeholders.
+ * The real script lives in the Apps Script editor. Do not paste this file over it.
+ *
  * Fridge Dashboard – data endpoint (Google Apps Script)  · v3
  *
  * Returns JSON: today/tomorrow calendar events, meals, to-dos, shopping list,
@@ -16,7 +19,7 @@ const CONFIG = {
   CALENDARS: [
     { id: 'primary', color: '#F2A65A', who: 'Me' },                          // You
     { name: 'Family', color: '#E8E2D6', who: 'All' },                        // Family
-    { name: 'Academic Calendar - FIITJEE NNG', color: '#7FB3FF', who: 'Kids' },// Kids' school
+    { name: 'School calendar', color: '#7FB3FF', who: 'Kids' },              // Kids' school
     // { name: 'Holidays in India', color: '#8FD3B6', who: 'All' },          // off: noisy
   ],
 
@@ -40,6 +43,11 @@ function doGet(e) {
     if (!/"error"/.test(wout.getContent())) CacheService.getScriptCache().remove('payload');
     return wout;
   }
+  if (e && e.parameter && e.parameter.action === 'cardio') {   // Apple Watch workout started / ended (write-only presence key)
+    const cout = cardio_(e);
+    if (!/"error"/.test(cout.getContent())) CacheService.getScriptCache().remove('payload');
+    return cout;
+  }
   if (e && e.parameter && e.parameter.action === 'family') return family_(e);   // iPhone widgets: read-only presence (separate key)
   const props = PropertiesService.getScriptProperties();
   const key = props.getProperty('DASH_KEY');
@@ -52,6 +60,11 @@ function doGet(e) {
     const dout = done_(e);
     if (!/"error"/.test(dout.getContent())) CacheService.getScriptCache().remove('payload');
     return dout;
+  }
+  if (e.parameter.action === 'train') {   // panel: lift done / cardio minutes, add or undo
+    const tout = train_(e);
+    if (!/"error"/.test(tout.getContent())) CacheService.getScriptCache().remove('payload');
+    return tout;
   }
   const cache = CacheService.getScriptCache();
   const hit = cache.get('payload');
@@ -95,8 +108,10 @@ function build_() {
     tasks: tasks_(today, tomorrow),
     due: due_(ss, today),                 // household due list (Due tab)
     tick: tick_(ss, today, tomorrow),     // everything the Pad's tick-off sheet can mark done, with ids
-    family: familyTime_(ss, now),         // hours Rakesh, Sujatha and Lakshita were home together, last 7 days (PresenceLog tab)
-    rhea: rheaTime_(ss, now),             // Rhea's hours on the home Wi-Fi (Home), last 7 days
+    family: familyTime_(ss, now),         // hours the FAMILY members were home together, last 7 days (PresenceLog tab)
+    kid1: kid1Time_(ss, now),             // one person's own hours at home, last 7 days
+    training: training_(ss, now),         // LIFT + CARDIO widgets (Liftin and CardioLog tabs)
+    vo2: vo2_(ss),                        // VO2 max: now, start, goal (Settings tab)
     gym: gym_(ss, now),                   // gym.html taps, last 14 days (GymLog tab)
     deliveries: deliveries_(),            // today's out-for-delivery mails (Gmail)
   };
@@ -186,7 +201,7 @@ function workout_(ss) {
   return { title: name.replace(/^day\s*\d+\s*[—–-]\s*/i, ''), stale: stale };
 }
 
-// "Rhea · NSEC" → who: Rhea, title: NSEC
+// "Name · Test" → who: Name, title: Test
 function splitWho_(s) {
   const m = /^\s*([^·]{1,14}?)\s*·\s+(.+)$/.exec(String(s));
   return m ? { who: m[1].trim(), title: m[2].trim() } : { who: '', title: String(s) };
@@ -248,7 +263,7 @@ function fridgeListId_() {
 // The "Birthdays" tab in the Sheet decides who shows: tick "Show on fridge".
 // New contacts with birthdays are added to that tab automatically, unticked.
 const BIRTHDAY_COUNTDOWN_DAYS = 14;
-const BIRTHDAY_DEFAULT_ON = ['Rhea Vuppu', 'Lakshita Vuppu', 'Sujatha Vuppu', 'Rakesh Vuppu'];
+const BIRTHDAY_DEFAULT_ON = ['Kid One', 'Kid Two', 'Parent One', 'Parent Two'];
 const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function contactBirthdays_() {
@@ -434,6 +449,12 @@ function setting_(ss, key) {
     return String(r.key).trim().toLowerCase() === key;
   });
   return row ? String(row.value || '') : '';
+}
+
+// VO2 max for the desk panel: Settings rows vo2 (update monthly), vo2_from, vo2_goal. Null hides it.
+function vo2_(ss) {
+  const v = parseFloat(setting_(ss, 'vo2')), from = parseFloat(setting_(ss, 'vo2_from')), goal = parseFloat(setting_(ss, 'vo2_goal'));
+  return v > 0 && from > 0 && goal > from ? { v: v, from: from, goal: goal } : null;
 }
 
 // ---------- Photos ----------
@@ -646,7 +667,7 @@ function debugTasks() {
 }
 
 // ---------- Family presence (iPhone Shortcuts: Arrive / Leave automations) ----------
-// Each phone calls:  <web app URL>?action=presence&pkey=<PRESENCE KEY>&person=Rhea&place=School&event=arrive
+// Each phone calls:  <web app URL>?action=presence&pkey=<PRESENCE KEY>&person=Name&place=School&event=arrive
 // The presence key is write-only: it cannot read the dashboard. Only each person's latest state is kept (no history).
 // event=leave marks someone as on the way; event=clear removes them from the fridge.
 function presence_(e) {
@@ -674,6 +695,13 @@ function presence_(e) {
       const curDriving = /\bdriving\b/i.test(String(rows[r][1])), ageH = (Date.now() - new Date(rows[r][3]).getTime()) / 3600e3;
       if (!(curDriving && ageH > 1.5)) return json_({ ok: true, ignored: true, person: person, current: String(rows[r][1]) });
     }
+    // Wi-Fi blip guard (28 Dec 2026): home is reported by Wi-Fi joins/leaves, so a short drop sends arrive + leave seconds apart and
+    // the leave can land last and stick. Ignore a home 'leave' within 3 min of that arrive. A real exit is corrected by the next report (Driving, School...).
+    const HOME_BLIP_MS = 3 * 60e3;
+    if (event === 'leave' && r > 0 && String(rows[r][2]) === 'arrive' && /^\s*home\b/i.test(place)) {
+      const sinceMs = Date.now() - new Date(rows[r][3]).getTime();
+      if (String(rows[r][1]).toLowerCase() === place.toLowerCase() && sinceMs >= 0 && sinceMs < HOME_BLIP_MS) return json_({ ok: true, ignored: true, person: person, current: String(rows[r][1]) });
+    }
     if (event === 'clear') { if (r > 0) sh.getRange(r + 1, 1, 1, 4).clearContent(); }
     else if (r > 0) sh.getRange(r + 1, 1, 1, 4).setValues([[person, place, event, new Date()]]);
     else sh.appendRow([person, place, event, new Date()]);
@@ -686,6 +714,7 @@ function presence_(e) {
 function presenceList_(ss) {
   const sh = ss.getSheetByName('Presence');
   if (!sh || sh.getLastRow() < 2) return [];
+  schoolFill_(ss, sh);   // optional gap filler: see SCHOOL_FILL
   return sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues()
     .filter(function (r) { return r[0] && r[1]; })
     .map(function (r) { return { who: String(r[0]), place: String(r[1]), event: String(r[2] || 'arrive'), at: r[3] instanceof Date ? r[3].getTime() : 0 }; });
@@ -748,6 +777,7 @@ function workoutSet_(e) {
     lock.releaseLock();
   }
 }
+
 
 // ---------- Household due list (Due tab) + tick-off from the desk Pad (25 Nov 2026) ----------
 // Due tab columns: Item | Emoji | Every (days) | Last done | Show days before | Previous done (kept by the script, for undo).
@@ -882,8 +912,8 @@ function done_(e) {
 // ---------- Desk panel extras (20 Dec 2026): family time, gym days, deliveries ----------
 // PresenceLog tab: one row per accepted presence change (Time | Person | Place | Event), kept 30 days.
 // Used only to count family time; the Presence tab still holds each person's latest state.
-const FAMILY = ['Rakesh', 'Sujatha', 'Lakshita'];   // these three must be at Home at the same time to count (Rhea has her own counter)
-const RHEA_HOME = /^\s*(home|dad|papa|nanna)\b/i;  // Rhea is home when her phone reports "Dad" (her existing automation on the Skynet_Online Wi-Fi) or Home
+const FAMILY = ['Parent1', 'Parent2', 'Kid2'];   // these must be at Home at the same time to count
+const KID1_HOME = /^\s*home\b/i;  // place names that count as home for this counter
 const FAMILY_WAKE = [7, 23];          // only waking hours count (07:00-23:00), so sleeping at home is not "family time"
 const FAMILY_GOAL_H = 40;             // default weekly goal; override with a Settings row "family_goal_h"
 
@@ -896,10 +926,10 @@ function presenceLogSheet_(ss) {
   return sh;
 }
 
-function logPresence_(ss, person, place, event) {
+function logPresence_(ss, person, place, event, when) {
   try {
     const sh = presenceLogSheet_(ss);
-    sh.appendRow([new Date(), person, place || '', event]);
+    sh.appendRow([when || new Date(), person, place || '', event]);
     if (sh.getLastRow() > 400) {   // trim rows older than 30 days
       const t = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues(), cut = Date.now() - 30 * 864e5;
       let n = 0; while (n < t.length && t[n][0] instanceof Date && t[n][0].getTime() < cut) n++;
@@ -938,7 +968,7 @@ function hoursHome_(ss, now, names, home) {
   return { h: Math.round(ms / 360e3) / 10, max: Math.round(wake(start, end) / 360e3) / 10 };
 }
 
-// Family time: Rakesh, Sujatha and Lakshita together at Home. Goal: Settings row "family_goal_h" (default 40).
+// Family time: everyone in FAMILY together at Home. Goal: Settings row "family_goal_h" (default 40).
 function familyTime_(ss, now) {
   const r = hoursHome_(ss, now, FAMILY, function (who, place) { return /^home$/i.test(place); });
   if (!r) return null;
@@ -946,9 +976,9 @@ function familyTime_(ss, now) {
   return { h: r.h, goal: g > 0 ? g : FAMILY_GOAL_H };
 }
 
-// Rhea's own counter: her hours at Home, i.e. on the home Wi-Fi (waking hours, last 7 days); max = all waking hours in the window.
-function rheaTime_(ss, now) {
-  return hoursHome_(ss, now, ['Rhea'], function (who, place) { return RHEA_HOME.test(place); });
+// One person's own counter: hours at home (waking hours, last 7 days); max = all waking hours in the window.
+function kid1Time_(ss, now) {
+  return hoursHome_(ss, now, ['Kid1'], function (who, place) { return KID1_HOME.test(place); });
 }
 
 // GymLog tab: one row per gym.html tap (Time | Next session). Returns the last 14 days of session times.
@@ -970,7 +1000,7 @@ function gym_(ss, now) {
 }
 
 // Deliveries today: "Out for delivery" mails received today (any shop; Amazon subjects carry the item name),
-// minus items whose "Delivered" mail has since arrived. Cached 10 min. Needs Gmail permission (granted 20 Dec 2026).
+// minus items whose "Delivered" mail has since arrived. Cached 10 min. Needs Gmail permission (run testDeliveries once).
 function deliveries_() {
   const cache = CacheService.getScriptCache(), hit = cache.get('deliveries');
   if (hit) return JSON.parse(hit);
@@ -1008,4 +1038,158 @@ function testDeliveries() {   // run from the editor: grants Gmail access and lo
   Logger.log('today ' + d(0) + ': ' + JSON.stringify(deliveriesFor_(d(0))));
   Logger.log('yesterday ' + d(1) + ': ' + JSON.stringify(deliveriesFor_(d(1))));
   Logger.log('yesterday as of 11:00: ' + JSON.stringify(deliveriesFor_(d(1), new Date(d(1) + 'T11:00:00+05:30').getTime())));
+}
+
+// ---------- School fill: fills the gap for a person whose last report was 'on the way' ----------
+// Between fillAt and until, if the latest report is from the travel window, the person is set to arrive at the given place.
+// The next real report replaces it. Runs whenever presence is read, so it needs no trigger. All values here are placeholders.
+const SCHOOL_FILL = {
+  // name: { place: 'School', days: [1], leftFrom: 'HH:mm', fillAt: 'HH:mm', until: 'HH:mm', at: 'HH:mm' },
+};
+
+function schoolFill_(ss, sh) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(3000)) return;   // a phone report is being written: try again on the next read
+  try {
+    const tz = Session.getScriptTimeZone(), now = new Date();
+    const hm = function (d) { return Utilities.formatDate(d, tz, 'HH:mm'); };
+    const day = Number(Utilities.formatDate(now, tz, 'u')) % 7;   // 'u' = 1 (Mon) .. 7 (Sun) -> 0 = Sunday, like JS getDay()
+    const today = Utilities.formatDate(now, tz, 'yyyy-MM-dd'), off = Utilities.formatDate(now, tz, 'XXX');
+    const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues();
+    rows.forEach(function (r, i) {
+      const rule = SCHOOL_FILL[String(r[0]).trim().toLowerCase()];
+      if (!rule || rule.days.indexOf(day) < 0 || !(r[3] instanceof Date)) return;
+      if (hm(now) < rule.fillAt || hm(now) >= rule.until) return;
+      if (Utilities.formatDate(r[3], tz, 'yyyy-MM-dd') !== today || hm(r[3]) < rule.leftFrom || hm(r[3]) >= rule.fillAt) return;
+      const place = String(r[1]).trim(), event = String(r[2]);
+      const onTheWay = /^driving$/i.test(place) || (/^home$/i.test(place) && event === 'leave');
+      if (!onTheWay) return;
+      const at = new Date(today + 'T' + rule.at + ':00' + off);
+      sh.getRange(i + 2, 2, 1, 3).setValues([[rule.place, 'arrive', at]]);
+      logPresence_(ss, String(r[0]), rule.place, 'arrive', at);
+      CacheService.getScriptCache().remove('payload');
+    });
+  } catch (err) { console.warn('school fill', err); }
+  finally { lock.releaseLock(); }
+}
+
+
+// ---------- LIFT + CARDIO widgets (26 Dec 2026) ----------
+// "Liftin" tab: overwritten in one go by the scheduled Liftin sync (12:45 and 20:45). A failed sync writes nothing, so the last good data stays.
+//   A:E  Start (UTC) | End (UTC) | Routine | Zone 2 sec | Id     G:I  Routine | Exercise | Amount     K:L  next / synced
+// "CardioLog" tab: Time | Type | Event, one row per Apple Watch workout start or end:
+//   <web app URL>?action=cardio&pkey=<PRESENCE KEY>&event=start            (any workout type may send this)
+//   <web app URL>?action=cardio&pkey=<PRESENCE KEY>&event=end&type=Indoor Walk
+// Minutes = end minus the latest start. To correct one, edit or delete its rows.
+// "TrainLog" tab: Id | When | Lift (1-3) | Minutes | Added, one row per entry made on the panel itself (tap a lift or the dial).
+//   On a day with cardio entered on the panel, Liftin's and the Watch's cardio for that day are ignored, so nothing counts twice.
+const CARDIO_TYPES = ['Indoor Walk', 'Outdoor Walk', 'Indoor Cycle', 'Elliptical'];
+const CARDIO_MAX_H = 4;   // an end with no start in the last 4 hours is ignored
+const TRAIN_NAMES = ['1 \u2014 Quads + Push', '2 \u2014 Hinge + Pull', '3 \u2014 Glutes + Upper'];
+const TRAIN_LIFTS = ['1 quads push', '2 hinge pull', '3 glutes upper'];
+
+function trainFlat_(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+function trainMs_(v) { const t = v instanceof Date ? v.getTime() : Date.parse(String(v || '')); return isNaN(t) ? 0 : t; }
+
+function cardio_(e) {
+  const p = e.parameter || {};
+  const key = PropertiesService.getScriptProperties().getProperty('PRESENCE_KEY');
+  if (!key || p.pkey !== key) return json_({ error: 'unauthorized' });
+  const event = String(p.event || '').trim().toLowerCase();
+  if (event !== 'start' && event !== 'end') return json_({ error: 'event must be start or end' });
+  const type = CARDIO_TYPES.filter(function (t) { return trainFlat_(t) === trainFlat_(p.type); })[0] || '';
+  if (event === 'end' && !type) return json_({ error: 'unknown type' });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+    let sh = ss.getSheetByName('CardioLog');
+    if (!sh) { sh = ss.insertSheet('CardioLog'); sh.appendRow(['Time', 'Type', 'Event']); sh.setFrozenRows(1); }
+    sh.appendRow([new Date(), type, event]);
+  } finally { lock.releaseLock(); }
+  return json_({ ok: true, event: event, type: type });
+}
+
+// Panel entry (dashboard key, checked in doGet): op=add&id=..&n=1..3 | op=add&id=..&min=1..240 [&back=1 for yesterday] | op=del&id=..
+// The panel makes the id, so a retry after a lost reply never adds twice.
+function train_(e) {
+  const p = e.parameter || {}, op = String(p.op || ''), id = String(p.id || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+  const n = Math.floor(+p.n || 0), min = Math.round(+p.min || 0);
+  if (!id || (op !== 'add' && op !== 'del')) return json_({ error: 'bad request' });
+  if (op === 'add' && !((n >= 1 && n <= 3 && !min) || (!n && min >= 1 && min <= 240))) return json_({ error: 'n must be 1-3, or min 1-240' });
+  const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID')), now = new Date();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    let sh = ss.getSheetByName('TrainLog');
+    if (!sh) { sh = ss.insertSheet('TrainLog'); sh.appendRow(['Id', 'When', 'Lift', 'Minutes', 'Added']); sh.setFrozenRows(1); }
+    const last = sh.getLastRow(), ids = last > 1 ? sh.getRange(2, 1, last - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [], at = ids.indexOf(id);
+    if (op === 'add' && at < 0) sh.appendRow([id, new Date(now.getTime() - (p.back === '1' ? 86400000 : 0)), n || '', min || '', now]);
+    if (op === 'del' && at >= 0) sh.deleteRow(at + 2);
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  return json_({ ok: true, training: training_(ss, now) });
+}
+
+// start/end rows -> [{ t, end, k }]. Each end takes the latest unused start; older unused starts are dropped, so a repeated start or end never counts twice.
+function cardioPairs_(rows) {
+  const ev = rows.map(function (r) { return { t: trainMs_(r[0]), k: String(r[1] || ''), e: String(r[2] || '').toLowerCase() }; })
+    .filter(function (x) { return x.t; }).sort(function (a, b) { return a.t - b.t; });
+  let start = 0; const out = [];
+  ev.forEach(function (x) {
+    if (x.e === 'start') { start = x.t; return; }
+    if (x.e !== 'end' || !start) return;
+    const ms = x.t - start;
+    if (ms >= 60000 && ms <= CARDIO_MAX_H * 3600000) out.push({ t: start, end: x.t, k: x.k });
+    start = 0;
+  });
+  return out;
+}
+
+// -> { at, next, sessions: [{ t: start ms, n: lift 1-3 or 0, z: cardio seconds, k?: Watch type, id?: panel entry }], ex: { 1: [[name, amount]] } }. No weights, reps or body data.
+function trainingFrom_(grid, cardioRows, nowMs, logRows) {
+  const from = nowMs - 14 * 86400000, out = { at: 0, next: '', sessions: [], ex: {} }, seen = {};
+  const day = function (t) { return Math.floor((t + 19800000) / 86400000); };   // India calendar day
+  const own = (logRows || []).map(function (r) { return { id: String(r[0] || ''), t: trainMs_(r[1]), n: +r[2] || 0, z: (+r[3] || 0) * 60, added: trainMs_(r[4]) }; })
+    .filter(function (x) { return x.id && x.t >= from && (x.n || x.z); });
+  const ownDays = {}; own.forEach(function (x) { if (x.z) ownDays[day(x.t)] = 1; });
+  const watch = cardioPairs_(cardioRows || []).filter(function (c) { return c.t >= from && !ownDays[day(c.t)]; });
+  (grid || []).forEach(function (r) {
+    const lab = String(r[10] || '').trim().toLowerCase();
+    if (lab === 'next') out.next = String(r[11] || '');
+    if (lab === 'synced') out.at = trainMs_(r[11]);
+  });
+  (grid || []).slice(1).forEach(function (r) {
+    const a = trainMs_(r[0]), b = trainMs_(r[1]), id = String(r[4] || a);
+    if (a && b && a >= from && !seen[id]) {
+      seen[id] = 1;
+      const n = b - a >= 300000 ? TRAIN_LIFTS.indexOf(trainFlat_(r[2])) + 1 : 0;   // under 5 minutes: opened by accident
+      const both = watch.some(function (c) { return c.t < b && c.end > a; });      // the Watch already timed this cardio
+      const z = both || ownDays[day(a)] ? 0 : Math.max(0, +r[3] || 0);
+      if (n || z) out.sessions.push({ t: a, n: n, z: z });
+    }
+    const l = TRAIN_LIFTS.indexOf(trainFlat_(r[6])) + 1;
+    if (l && r[7]) (out.ex[l] = out.ex[l] || []).push([String(r[7]), String(r[8] || '')]);
+  });
+  watch.forEach(function (c) { out.sessions.push({ t: c.t, n: 0, z: Math.round((c.end - c.t) / 1000), k: c.k }); });
+  // entries newer than the last Liftin sync move the rotation on: lift -> Zone 2 -> next lift (a finisher under 20 min does not count as a Zone 2 session)
+  let lift = 0, when = 0;
+  out.sessions.forEach(function (s) { if (s.n && s.t > when) { when = s.t; lift = s.n; } });
+  own.sort(function (a, b) { return a.added - b.added; }).forEach(function (x) {
+    out.sessions.push({ t: x.t, n: x.n, z: x.z, id: x.id });
+    if (x.added <= out.at) { if (x.n && x.t > when) { when = x.t; lift = x.n; } return; }
+    if (x.n) { lift = x.n; out.next = 'Zone 2 \u2014 ' + (x.n === 3 ? 50 : 40) + ' min'; }
+    else if (x.z >= 1200 && /zone 2/i.test(out.next)) out.next = TRAIN_NAMES[lift % 3];
+  });
+  own.forEach(function (x) { out.at = Math.max(out.at, x.added); });
+  return out;
+}
+
+function training_(ss, now) {
+  try {
+    const sh = ss.getSheetByName('Liftin'), cl = ss.getSheetByName('CardioLog'), tl = ss.getSheetByName('TrainLog');
+    if (!sh) return null;
+    const tail = function (s, w) { const n = s ? s.getLastRow() - 1 : 0, k = Math.min(n, 200); return k > 0 ? s.getRange(n - k + 2, 1, k, w).getValues() : []; };
+    return trainingFrom_(sh.getRange(1, 1, 60, 12).getValues(), tail(cl, 3), now.getTime(), tail(tl, 5));
+  } catch (err) { console.warn('training', err); return null; }
 }
