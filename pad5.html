@@ -267,7 +267,7 @@
   .pA .trn::before { content: ''; position: absolute; z-index: -1; left: -60px; right: -50px; top: -40px; bottom: -14px; background: radial-gradient(closest-side at 79% 50%, rgba(10,13,26,.26) 40%, rgba(10,13,26,0)), linear-gradient(90deg, rgba(10,13,26,0), rgba(10,13,26,.22) 18%, rgba(10,13,26,.22) 80%, rgba(10,13,26,0)); -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 90%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 90%, transparent); pointer-events: none; }   /* faint feathered shade, no edge */
   .pA .trn .upd { left: 8px; bottom: 3px; font-size: 12px; }
   .pA:not(.night) .sc-city { -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.16) 500px, #000 640px); mask-image: linear-gradient(90deg, rgba(0,0,0,.16) 500px, #000 640px); }   /* skyline stays, softened behind the widgets */
-  .pA:not(.night) .hw { position: relative; left: auto; bottom: auto; top: auto; gap: 4px; align-items: flex-start; }   /* under the presence grid */
+  .pA:not(.night) .hw { left: 0; bottom: auto; top: calc(var(--u)*17.5); gap: 4px; align-items: flex-start; }   /* under the date */
   .pA:not(.night) .hw .wd { font-size: calc(var(--u)*6); } .pA:not(.night) .hw .we { font-size: 34px; } .pA:not(.night) .hw .bdg { height: 30px; font-size: 17px; }
   #tsheet .sh { font-family: Fredoka, Nunito, system-ui, sans-serif; width: calc(var(--u)*70); background: #0F0F12; }
   #tsheet .sh-hd { font-family: inherit; font-weight: 600; color: #CBA43F; }
@@ -285,20 +285,31 @@
   #tsheet .go { flex: 1 0 200px; min-height: 60px; background: #6FD3A8; color: #10201A; font-weight: 600; font-size: 24px; }
   #tsheet .x { min-height: 44px; margin-left: 14px; padding: 0 16px; font-size: 17px; color: #D5D9DF; }
   /* DREAMS (28 Dec 2026): two crests under the date with days to go; a face travels round the ring. Tap = full-screen animation. Names, dates and pictures come from panel_config. */
-  .hd > div:first-child { min-width: calc(var(--u)*41); }
-  #stage:not(.night) .hd { min-height: calc(var(--u)*39.6); }   /* room for the crests and their number even when presence and weather are empty */
-  .goals.js-goals { top: calc(100% + var(--u)*2); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*1); }
-  .drs { display: flex; gap: calc(var(--u)*2.4); }
+  .hd > div:first-child { min-width: calc(var(--u)*34); }
+  #stage:not(.night) .hd { position: relative; gap: 0; min-height: calc(var(--u)*29); }   /* clock, date, weather on the left; crests on the right (31 Dec 2026) */
+  .night .js-goals { display: none !important; }
+  .goals.js-goals { position: relative; z-index: 5; left: auto; top: auto; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*1); }
+  .drs { display: flex; gap: calc(var(--u)*4.4); }
   .famcol { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u)*1); }
   .fam { --av: calc(var(--u)*9); grid-auto-rows: calc(var(--av) + var(--u)*3.9); margin-left: 0; }
   .fam .pp { gap: calc(var(--u)*.6); } .fam .since { font-size: calc(var(--u)*2.1); }
   .fam .hr { position: absolute; inset: -5%; width: 110%; height: 110%; overflow: visible; }
   .fam .hrs { position: absolute; left: -16%; top: -8%; padding: .15em .5em; border-radius: 1em; background: #C9B6F2; color: #241B3A; font-size: calc(var(--u)*1.75); font-weight: 600; line-height: 1.25; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
-  .dr { display: flex; align-items: center; gap: calc(var(--u)*1.5); cursor: pointer; }
-  .dr .orb { width: calc(var(--u)*16.28); flex: none; } .dr .trv span { width: 27%; height: 27%; margin: -13.5% 0 0 -13.5%; box-shadow: 0 0 0 1.5px #fff, 0 1px 4px rgba(0,0,0,.45); }   /* crest 140 px on the tablet (u = 8.6 px) */
+  .dr { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u)*1.2); cursor: pointer; }
+  .dr .orb { width: calc(var(--u)*17.6); flex: none; }   /* crest 151 px on the tablet (u = 8.6 px): the widest pair that fits between the clock and the photo */
+  /* the face on the ring is also that girl's presence (31 Dec 2026): place badge on the face, time under the crest */
+  .dr .trv > span { width: 40%; height: 40%; margin: -20% 0 0 -20%; overflow: visible; box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0,0,0,.45); }
+  .dr .trv > span > img { border-radius: 50%; } .dr.stale .trv > span > img { opacity: .5; }
+  .dr .trv > span:has(.hr) { box-shadow: 0 2px 6px rgba(0,0,0,.45); }
+  .dr .pz { position: absolute; inset: 0; font-style: normal; }
+  .dr .pz .hr { position: absolute; inset: -5%; width: 110%; height: 110%; overflow: visible; }
+  .dr .pz .hrs { position: absolute; left: -20%; top: -12%; padding: .1em .45em; border-radius: 1em; background: #C9B6F2; color: #241B3A; font-size: calc(var(--u)*1.75); font-weight: 600; line-height: 1.25; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
+  .dr .pz .bd { position: absolute; right: -16%; bottom: -12%; font-size: calc(var(--u)*3.2); line-height: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+  .dr .cap { display: flex; align-items: baseline; gap: calc(var(--u)*1.2); height: calc(var(--u)*3.2); }  .js-goals .cap .dn small { display: inline; margin: 0 0 0 .3em; }
+  .dr .since { font-size: calc(var(--u)*2.3); line-height: calc(var(--u)*3.2); color: #C3CBD6; white-space: nowrap; } .dr .since.late { color: var(--gold); font-weight: 600; }
   .js-goals .dn { font-family: var(--serif); font-variation-settings: 'opsz' 48; font-size: calc(var(--u)*3.7); line-height: 1; }
   .js-goals .dn small { display: block; font-family: Inter, system-ui, sans-serif; font-size: calc(var(--u)*1.7); color: var(--dim); margin-top: .25em; }
-  .js-goals .dn.one { cursor: pointer; } .js-goals .dn.one small { display: inline; margin: 0 0 0 .35em; }   /* same day count for all: one number under the crests */
+  .js-goals .dn.one { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; cursor: pointer; } .js-goals .dn.one small { display: inline; margin: 0 0 0 .35em; }   /* same day count for all: one number between the two times */
   .orb { position: relative; width: 100%; aspect-ratio: 1; }
   .orb > svg.rg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .orb .cr { position: absolute; inset: 7.5%; border-radius: 50%; overflow: hidden; }
@@ -311,7 +322,7 @@
   .cr .clb { position: absolute; inset: 0; display: none; place-items: center; font-weight: 600; font-size: calc(var(--u)*2.8); background: rgba(255,255,255,.08); }
   .cr.noimg .clb { display: grid; } .cr.noimg > :not(.clb) { display: none; }
   .trv { position: absolute; inset: 0; transform: rotate(var(--a)); pointer-events: none; }
-  .trv span { position: absolute; left: 50%; top: 2.5%; width: 23%; height: 23%; margin: -11.5% 0 0 -11.5%; border-radius: 50%; transform: rotate(calc(-1*var(--a))); box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0,0,0,.45); overflow: hidden; background: #26364a; }
+  .trv > span { position: absolute; left: 50%; top: 2.5%; width: 23%; height: 23%; margin: -11.5% 0 0 -11.5%; border-radius: 50%; transform: rotate(calc(-1*var(--a))); box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0,0,0,.45); overflow: hidden; background: #26364a; }
   .trv img { width: 100%; height: 100%; object-fit: cover; display: block; }
   @property --rv { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
   @keyframes dSpin { to { transform: rotate(360deg); } }
@@ -325,7 +336,7 @@
   .dr.go .cflo { animation: dBloom 4s ease-in-out 1s; }
   .dr.go .el { animation: dOrbit 9s linear; }
   .dr.go .cshine { animation: dShine 1.6s ease-in-out 7s; }
-  .dr.go .trv, .dr.go .trv span { animation: dTrv 2.6s cubic-bezier(.3,0,.2,1); }
+  .dr.go .trv, .dr.go .trv > span { animation: dTrv 2.6s cubic-bezier(.3,0,.2,1); }
   .still .dr.go * { animation: none !important; }
   /* full-screen moment */
   #dream { position: absolute; inset: 0; z-index: 9; overflow: hidden; background: linear-gradient(180deg, #070B1C, #111B3A 60%, #1C2A4E); opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s .8s; }
@@ -343,7 +354,7 @@
   #dream .sp { position: absolute; bottom: -12px; border-radius: 50%; background: #FFE2A0; opacity: 0; animation: dRise 6s ease-out both; }
   #dream .cr { animation: dPop 1.1s cubic-bezier(.2,1.2,.4,1) both; }
   #dream .rg .pg { animation: dDraw 3.4s cubic-bezier(.3,0,.2,1) 1.2s backwards; }
-  #dream .trv, #dream .trv span { animation: dTrv 3.4s cubic-bezier(.3,0,.2,1) 1.2s backwards; }
+  #dream .trv, #dream .trv > span { animation: dTrv 3.4s cubic-bezier(.3,0,.2,1) 1.2s backwards; }
   #dream .crib { -webkit-mask-image: conic-gradient(#000 var(--rv), transparent 0); mask-image: conic-gradient(#000 var(--rv), transparent 0); animation: dReveal 2.6s ease-in-out .9s backwards; }
   #dream .cup img { animation: dBuild 2.4s cubic-bezier(.2,.7,.2,1) 1.8s backwards; }
   #dream .cgear { animation: dGearIn 1.6s cubic-bezier(.2,.8,.3,1) .8s backwards, dSpin 26s linear 2.4s infinite; }
@@ -368,8 +379,8 @@
   <div class="grid">
     <div class="left">
       <div class="hd">
-        <div><div class="clock tn js-clock"></div><div class="date js-date"></div><div class="goals js-goals"></div></div>
-        <div class="famcol js-famcol"><div class="fam js-fam" hidden></div><div class="hw js-wx"></div></div>
+        <div><div class="clock tn js-clock"></div><div class="date js-date"></div></div>
+        <div class="famcol js-famcol"><div class="goals js-goals"></div><div class="fam js-fam" hidden></div><div class="hw js-wx"></div></div>
       </div>
       <div class="hero js-hero"></div>
     </div>
@@ -436,7 +447,7 @@
   const INTER_EVERY = 10 * 60e3, INTER_FOR = 30e3, CONFETTI_FOR = 90e3;
   const DATA_EVERY = 60e3, WX_EVERY = 15 * 60e3, PHOTO_EVERY = 60e3, RELOAD_EVERY = 6 * 3600e3;
   const GOLD = '#F2B84F';
-  const BUILD = 'desk-v2-20261230-crest-140';   // bump on every release: tablets reload themselves when this changes
+  const BUILD = 'desk-v2-20261231-crest-top1';   // bump on every release: tablets reload themselves when this changes
 
   // ---------- Config from URL, remembered on device ----------
   const qs = new URLSearchParams(location.search);
@@ -990,8 +1001,8 @@
     const alt = Math.sin(Math.PI * f), body = $('.js-sc-body'), ph = moonPhase(nowD);
     const k0 = sc.getBoundingClientRect().width / W || 1, s0 = sc.getBoundingClientRect(), R = 58;
     const edge = (el, last) => { if (!el) return 0; const t = last ? el.lastElementChild || el : el, rg = document.createRange(); rg.selectNodeContents(t); return (rg.getBoundingClientRect().right - s0.left) / k0; };
-    const heroR = Math.max(edge($('.htitle')), edge($('.hmeta'), true)), hwEl = $('.pA:not(.night) .dr:last-child') || $('.hw'), hwR = (hwEl.getBoundingClientRect().right - s0.left) / k0, photoL = ($('.js-photo').getBoundingClientRect().left - s0.left) / k0;
-    const x1 = photoL - R - 16, x0 = Math.min(x1, Math.max(hwR + R + 24, heroR + R + 28, 300)), famEl = $('.js-famcol'), famB = night ? ($('.js-fam').getBoundingClientRect().bottom - s0.top) / k0 : famEl && famEl.offsetHeight ? Math.max((famEl.getBoundingClientRect().bottom - s0.top) / k0, 362) : 0, peak = Math.max(R + 66, .15 * H, famB ? famB + R + 12 : 0);   // sun/moon arc never dips under the family grid
+    const heroR = Math.max(edge($('.htitle')), edge($('.hmeta'), true)), hwEl = $('.hw'), hwR = (hwEl.getBoundingClientRect().right - s0.left) / k0, photoL = ($('.js-photo').getBoundingClientRect().left - s0.left) / k0;
+    const x1 = photoL - R - 16, x0 = Math.min(x1, Math.max(hwR + R + 24, heroR + R + 28, night ? 300 : 480)), famEl = $('.js-famcol'), famB = night ? ($('.js-fam').getBoundingClientRect().bottom - s0.top) / k0 : famEl && famEl.offsetHeight ? Math.max((famEl.getBoundingClientRect().bottom - s0.top) / k0, 130) : 0, peak = Math.max(R + 66, .15 * H, famB ? famB + R + 12 : 0);   // sun/moon arc never dips under the family grid
     const bx = x0 + (x1 - x0) * f, by = HOR - alt * (HOR - peak) - 6;
     const key = isDay ? 'sun' : 'moon' + Math.round(ph * 60);
     if (body.dataset.k !== key) { body.dataset.k = key; body.innerHTML = isDay ? '<i class="bgl"></i><i class="bco"></i>' : `<i class="bgl"></i>${moonSvg(ph)}`; }
@@ -1122,8 +1133,8 @@
   const personCfg = who => (panel().people || {})[String(who || '').toLowerCase()] || {};
   const keyOf = who => personCfg(who).k || String(who || '').toLowerCase();   // neutral key: me, adult2, kid1, kid2
   const rx = s => { try { return new RegExp(s, 'i'); } catch (e) { return /$^/; } };
-  // fixed 2x2 slots [row, col]: adults on top, kids below; never reordered by arrival time
-  const FAMILY_SLOT = { me: [1, 1], adult2: [1, 2], kid1: [2, 1], kid2: [2, 2] };
+  // adults are not shown (31 Dec 2026). A kid's presence sits on her crest; the small faces below are only used when her crest is not on screen (night, or no crest in panel_config).
+  const FAMILY_HIDE = ['me', 'adult2'], FAMILY_SLOT = { kid1: [1, 1], kid2: [1, 2] };
   const PLACE_MAP = [
     [/(grandma|granny|nani|ammamma)/i, '👵🏽'], [/^\s*(mom|mum|amma)\b/i, '👩🏽'], [/^\s*(dad|papa|nanna)\b/i, '👨🏽'],
     [/\bhome\b/i, '🏠'], [/\b(school|campus)\b/i, '👨🏽‍🏫'], [/(coaching|tuition|academy|institute|class)/i, '📚'],
@@ -1150,27 +1161,40 @@
   // fixed person colours (override any computed colour)
   const FIXED_COL = { me: '#F2B47A', adult2: '#F28FAD', kid1: '#D7B4F0', kid2: '#8FD0E0' };
   function renderFamily(nowMs) {
-    const el = $('.js-fam'), list = (data?.presence || []).filter(x => x && x.who && x.place);
+    const el = $('.js-fam'), all = (data?.presence || []).filter(x => x && x.who && x.place && !FAMILY_HIDE.includes(keyOf(x.who)));
+    const put = (e, h) => { if (e && e._h !== h) { e.innerHTML = h; e._h = h; } }, onCrest = new Set();
+    document.querySelectorAll('.js-goals .dr').forEach(d => {
+      const x = all.find(y => keyOf(y.who) === d.dataset.who), v = x && presenceView(x, nowMs);
+      if (x) onCrest.add(d.dataset.who);
+      d.classList.toggle('stale', !!(v && v.stale));
+      put(d.querySelector('.pz'), v ? `${v.hours}<b class="bd">${v.badge}</b>` : '');
+      put(d.querySelector('.js-since'), v && !v.atHome && v.when ? `<i class="since tn${v.late ? ' late' : ''}" style="font-style:normal">${v.when}</i>` : '');
+    });
+    const list = all.filter(x => !onCrest.has(keyOf(x.who)));
     if (!list.length) { el.hidden = true; set('.js-fam', ''); return; }
     set('.js-fam', list.map(x => {
-      const key = keyOf(x.who), me = key === 'me', pc = personCfg(x.who);
-      const col = FIXED_COL[key] || (personStyle(me ? 'Me' : x.who) || {}).color || '#E8E2D6';
-      const isHome = /\bhome\b/i.test(x.place), moving = x.event === 'leave';
-      const ageH = x.at ? (nowMs - x.at) / 3600e3 : 99;
-      const stale = moving && !isHome && ageH > 12;           // left somewhere (not home) long ago, never arrived: unknown
-      const atHome = isHome && !moving;                         // 'left Home' means out, not home
-      const away = pc.away && !atHome;                          // optional out-of-home badge for this person
-      const driving = /\bdriving\b/i.test(x.place) && !moving && ageH < (pc.driveH || DRIVE_MAX_H);   // CarPlay connected (Shortcut), not a guess
-      const badge = stale ? '·' : driving ? '🚗' : away ? pc.away : atHome ? '🏠' : moving && isHome ? '🚗' : placeEmoji(x.place);
-      const when = x.at && !stale ? hm24(new Date(x.at)) : '';
-      const late = isLate(key, x, nowMs, atHome, driving);
-      const label = driving ? `${x.who}: driving` : `${x.who}: ${moving ? 'left' : 'arrived at'} ${x.place}`;
-      const hours = key === 'kid1' ? kid1Ring() : '';
+      const { key, col, stale, atHome, badge, when, late, label, hours } = presenceView(x, nowMs);
       const homeRing = atHome && !hours ? `box-shadow:0 0 0 calc(var(--u)*.3) ${col};` : '';   // at home: a thin ring, no label
       const slot = FAMILY_SLOT[key], pos = slot ? `grid-row:${slot[0]};grid-column:${slot[1]};` : '';
       return `<div class="pp${stale ? ' stale' : ''}" style="${pos}" title="${esc(label)}"><div class="av" style="background:${hexA(col, .24)};${homeRing}">${faceHtml(key, x.who)}${hours}<span class="bd">${badge}</span></div>${!atHome && when ? `<span class="since tn${late ? ' late' : ''}">${when}</span>` : ''}</div>`;
     }).join(''));
     el.hidden = false;
+  }
+  function presenceView(x, nowMs) {   // one person's report -> what to draw
+    const key = keyOf(x.who), me = key === 'me', pc = personCfg(x.who);
+    const col = FIXED_COL[key] || (personStyle(me ? 'Me' : x.who) || {}).color || '#E8E2D6';
+    const isHome = /\bhome\b/i.test(x.place), moving = x.event === 'leave';
+    const ageH = x.at ? (nowMs - x.at) / 3600e3 : 99;
+    const stale = moving && !isHome && ageH > 12;           // left somewhere (not home) long ago, never arrived: unknown
+    const atHome = isHome && !moving;                         // 'left Home' means out, not home
+    const away = pc.away && !atHome;                          // optional out-of-home badge for this person
+    const driving = /\bdriving\b/i.test(x.place) && !moving && ageH < (pc.driveH || DRIVE_MAX_H);   // CarPlay connected (Shortcut), not a guess
+    const badge = stale ? '·' : driving ? '🚗' : away ? pc.away : atHome ? '🏠' : moving && isHome ? '🚗' : placeEmoji(x.place);
+    const when = x.at && !stale ? hm24(new Date(x.at)) : '';
+    const late = isLate(key, x, nowMs, atHome, driving);
+    const label = driving ? `${x.who}: driving` : `${x.who}: ${moving ? 'left' : 'arrived at'} ${x.place}`;
+    const hours = key === 'kid1' ? kid1Ring() : '';
+    return { key, col, stale, atHome, badge, when, late, label, hours };
   }
 
   function render() {
@@ -1237,14 +1261,15 @@
       `<svg class="rg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="${R}" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="4"></circle>` +
       `<circle class="pg" cx="100" cy="100" r="${R}" fill="none" stroke="${g.c}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="${(C * g.p).toFixed(1)} 1000"></circle>` +
       `<path d="M100 -6l3.4 7.2 7.8 1-5.7 5.4 1.4 7.8L100 11.6l-6.9 3.8 1.4-7.8-5.7-5.4 7.8-1z" fill="${GOLD}" stroke="#17130F" stroke-opacity=".35" stroke-width=".8"></path></svg>` +
-      `<div class="trv"><span><img src="${FACE[g.who] || ''}" alt="" onerror="this.remove()"></span></div></div>`;
+      `<div class="trv"><span><img src="${FACE[g.who] || ''}" alt="" onerror="this.remove()"><i class="pz"></i></span></div></div>`;
   }
   function paintDreams(now) {
     const el = $('.js-goals'), gs = isNight() ? [] : dreams(now), key = JSON.stringify(gs);
     if (key !== dreamKey) {   // rebuilt only when a day passes or the settings change, so a running animation is never cut
       dreamKey = key; dreamLast = Date.now();
       const one = gs.length > 1 && gs.every(g => g.n === gs[0].n), num = (g, c) => `<div class="dn tn${c}">${g.n}<small>${g.n === 1 ? 'day' : 'days'}</small></div>`;
-      el.innerHTML = '<div class="drs">' + gs.map((g, i) => `<div class="dr" data-i="${i}" role="button" aria-label="${esc(g.name || g.k)}: ${g.n} days to ${esc(g.k)}">${crestHtml(g)}${one ? '' : num(g, '')}</div>`).join('') + '</div>' + (one ? num(gs[0], ' one') : '');
+      el.innerHTML = '<div class="drs">' + gs.map((g, i) => `<div class="dr" data-i="${i}" data-who="${esc(g.who)}" role="button" aria-label="${esc(g.name || g.k)}: ${g.n} days to ${esc(g.k)}">${crestHtml(g)}<div class="cap"><div class="js-since"></div>${one ? '' : num(g, '')}</div></div>`).join('') + '</div>' + (one ? num(gs[0], ' one') : '');
+      if (data) renderFamily(now.getTime());
       if (gs.length) setTimeout(dreamGo, 1500);
     }
     if (gs.length && Date.now() - dreamLast > DREAM_EVERY) dreamGo();
@@ -1274,7 +1299,7 @@
   $('#dream').addEventListener('click', () => { dreamQ = []; nextDream(); });
 
   // one person's own counter: hours at home in the last 7 days (backend: kid1 {h, max}); ring = share of waking hours, portrait inside
-  // drawn on her own presence picture (28 Dec 2026): the ring fills with the hours, a small tag gives the number
+  // drawn round her face on the crest (28 and 31 Dec 2026): the ring fills with the hours, a small tag gives the number
   function kid1Ring() {
     const f = data && data.kid1; if (!f || f.h == null || !(f.max > 0) || isNight()) return '';
     const R = 48, C = 2 * Math.PI * R, p = Math.min(1, f.h / f.max), c = '#C9B6F2';
