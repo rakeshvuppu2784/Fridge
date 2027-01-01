@@ -18,86 +18,64 @@
   .tn { font-variant-numeric: tabular-nums; }
   .em { font-family: 'Noto Color Emoji', 'Apple Color Emoji', sans-serif; line-height: 1; }
 
-  /* 1. date + weather */
-  .top { position: absolute; left: 28px; right: 28px; top: 22px; height: 120px; display: flex; justify-content: space-between; align-items: flex-start; }
-  .dow { font-size: 30px; font-weight: 600; letter-spacing: .5px; }
-  .date { font-size: 64px; font-weight: 800; line-height: 1; margin-top: 4px; letter-spacing: -1.5px; }
+  /* 2027 redesign: nothing on this page depends on the minute, because the e-ink picture can be up to an hour old.
+     No "in 20 min", no current temperature, no presence. Two editions: day (today, then tomorrow) and, from 18:00, evening (tonight, then tomorrow). */
+  .top { position: absolute; left: 24px; right: 24px; top: 14px; height: 92px; display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 4px solid #000; padding-bottom: 10px; }
+  .dow { font-size: 24px; font-weight: 700; }
+  .date { font-size: 52px; font-weight: 800; line-height: 1; letter-spacing: -1.5px; }
   .wx { text-align: right; }
-  .wx .t { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 64px; font-weight: 800; line-height: 1; letter-spacing: -1.5px; }
-  .wx .t .em { font-size: 48px; }
-  .wx .s { font-size: 22px; font-weight: 600; margin-top: 10px; color: #222; }
+  .wx .t { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+  .wx .t .em { font-size: 40px; } .wx .t small { font-size: 30px; font-weight: 600; color: #555; }
+  .wx .s { font-size: 20px; font-weight: 600; margin-top: 8px; color: #222; min-height: 26px; }
   .wx .s b { background: #000; color: #fff; padding: 1px 8px; border-radius: 6px; font-weight: 700; }
 
-  /* 2. hero: the one thing that matters next (black card) */
-  .hero { position: absolute; left: 20px; right: 20px; top: 160px; height: 132px; background: #000; color: #fff; border-radius: 18px; padding: 18px 24px; display: flex; align-items: center; gap: 18px; }
-  .hero .em { font-size: 58px; }
-  .hero .w { min-width: 0; flex: 1; }
-  .hero .m { font-size: 24px; font-weight: 600; opacity: .85; }
-  .hero .h { font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* the day as a list with fixed times */
+  .ag { position: absolute; }
+  .sec { font-size: 18px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; display: flex; align-items: center; gap: 10px; height: 30px; }
+  .sec i { font-style: normal; color: #555; letter-spacing: 0; text-transform: none; }
+  .sec + .r, .r + .r { margin-top: 0; } .r + .sec { margin-top: 12px; }
+  .r { display: flex; align-items: center; gap: 12px; height: 39px; border-bottom: 1px solid #aaa; font-size: 24px; font-weight: 600; }
+  .r .tm { width: 92px; flex: none; font-weight: 800; font-size: 22px; } .r .tg { width: 92px; flex: none; font-weight: 700; font-size: 19px; color: #444; }
+  .r .em { width: 30px; flex: none; font-size: 24px; text-align: center; } .r .em img { filter: grayscale(1); }
+  .r .tx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .r.p1 { background: #000; color: #fff; border: 0; border-radius: 8px; font-weight: 800; margin: 2px 0 2px -8px !important; padding: 0 8px; } .r.p1 .tg { color: #fff; }
+  .msg { font-size: 26px; font-weight: 600; font-style: italic; color: #333; padding: 14px 0; }
 
-  /* 3. agenda: up to 4 lines */
-  .ag { position: absolute; left: 28px; right: 28px; top: 312px; }
-  .ag .r { display: flex; align-items: center; gap: 14px; height: 46px; border-bottom: 2px solid #ccc; font-size: 26px; font-weight: 600; }
-  .ag .r:last-child { border-bottom: 0; }
-  .ag .tm { width: 92px; flex-shrink: 0; font-weight: 800; font-size: 24px; }
-  .ag .tg { width: 92px; flex-shrink: 0; font-weight: 700; font-size: 20px; text-transform: uppercase; letter-spacing: 1px; color: #444; }
-  .ag .em { font-size: 26px; width: 30px; text-align: center; }
-  .ag .msg { font-size: 30px; font-weight: 600; font-style: italic; text-align: center; padding-top: 50px; color: #333; }
-  .ag .tx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  /* the girls' crests: still pictures, face pinned bottom right as on pad5 */
+  .crs { position: absolute; display: flex; justify-content: space-between; }
+  .orb { position: relative; width: 128px; height: 128px; }
+  .cr { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; filter: grayscale(1) contrast(1.25); }
+  .cr img, .cr .cdisc, .cr .cup { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  .cr .cdisc { clip-path: circle(35.8% at 50% 50%); } .cr.orbit .cup { clip-path: inset(0 0 25.3% 0); } .cr.gear .cup { clip-path: inset(0 0 24.4% 0); }
+  .cr .clb { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; border: 4px solid #000; border-radius: 50%; font-size: 24px; font-weight: 800; }
+  .cr.noimg .clb { display: flex; } .cr.noimg > :not(.clb) { display: none; }
+  .orb > img { position: absolute; right: -5px; bottom: -5px; width: 42%; height: 42%; border-radius: 50%; object-fit: cover; background: #fff; border: 2px solid #fff; box-shadow: 0 0 0 2px #000; filter: grayscale(1) contrast(1.15); }
 
-  /* 4. bottom band: family 2x2 (left), countdown rings (right), workout strip (bottom) */
-  .fam { position: absolute; left: 22px; top: 504px; width: 268px; height: 194px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px 10px; }
-  .pp { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .av { position: relative; width: 62px; height: 62px; border-radius: 50%; background: #e6e6e6; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; }
-  .av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; filter: grayscale(1) contrast(1.15); }
-  .av.home { box-shadow: 0 0 0 4px #000; }
-  .av .bd { position: absolute; right: -12px; bottom: -6px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 2px solid #000; display: flex; align-items: center; justify-content: center; font-size: 19px; }
-  .pp .when { font-size: 19px; font-weight: 800; margin-top: 5px; height: 20px; line-height: 20px; }
-  .pp.stale { opacity: .45; }
+  /* shopping as a list */
+  .shop { position: absolute; }
+  .shop ul { list-style: none; } .shop li { display: flex; align-items: center; gap: 10px; height: 33px; font-size: 22px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+  .shop li::before { content: ''; flex: none; width: 15px; height: 15px; border: 2px solid #000; border-radius: 4px; }
+  .shop li.more { color: #444; } .shop li.more::before { visibility: hidden; }
 
-  .rings { position: absolute; right: 18px; top: 504px; width: 280px; height: 194px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
-  .ring { width: 88px; display: flex; flex-direction: column; align-items: center; }
-  .rg { position: relative; width: 84px; height: 84px; }
-  .rg svg { width: 84px; height: 84px; }
-  .rn { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; }
-  .rn.sm { font-size: 18px; }
-  .rl { font-size: 18px; font-weight: 700; margin-top: 6px; max-width: 88px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
-
-  /* bottom strip: long-range goals (left, subtle) and the day's first exercise (right) */
-  .wo { position: absolute; left: 20px; right: 20px; bottom: 30px; height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 2px solid #ccc; padding: 8px 6px 0; }
-  .wo img { width: 50px; height: 50px; border-radius: 50%; filter: grayscale(1) contrast(1.2); background: #eee; margin-left: auto; }
-  .wo .wt { font-size: 22px; font-weight: 700; margin-left: auto; }
-  /* shopping (kitchen view): what to pick up, on the right of the strip */
-  .shop { margin-left: auto; display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 24px; font-weight: 700; }
-  .shop .em { font-size: 26px; }
-  .shop .sx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .shop .sm { flex-shrink: 0; background: #000; color: #fff; border-radius: 6px; padding: 0 7px; font-size: 20px; }
-  .gls { display: flex; align-items: center; gap: 24px; }
-  .gl { display: flex; align-items: center; gap: 8px; }
-  .gr { position: relative; width: 46px; height: 46px; }
-  .gr svg { display: block; width: 46px; height: 46px; }
+  /* coming up: dates, which stay right however old the picture is */
+  .up { position: absolute; left: 24px; right: 24px; bottom: 30px; height: 62px; border-top: 2px solid #000; display: flex; align-items: center; gap: 22px; padding-top: 8px; overflow: hidden; }
+  .up:empty { display: none; }
+  .ci { display: flex; align-items: center; gap: 9px; font-size: 21px; font-weight: 700; min-width: 0; } .ci .ct { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cd { flex: none; width: 46px; height: 46px; border: 2px solid #000; border-radius: 8px; text-align: center; overflow: hidden; }
+  .cd b { display: block; background: #000; color: #fff; font-size: 12px; line-height: 15px; font-weight: 700; } .cd span { font-size: 22px; line-height: 28px; font-weight: 800; }
+  .gls { display: flex; align-items: center; gap: 18px; margin-left: auto; flex: none; }
+  .gl { display: flex; align-items: center; gap: 8px; } .gr { position: relative; width: 46px; height: 46px; } .gr svg { display: block; width: 46px; height: 46px; }
   .gk { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; letter-spacing: .5px; }
-  .gn { font-size: 24px; font-weight: 700; }
+  .gn { font-size: 22px; font-weight: 800; } .gn small { font-size: 16px; font-weight: 600; }
 
-  .foot { position: absolute; left: 28px; right: 28px; bottom: 8px; height: 20px; font-size: 15px; font-weight: 600; color: #555; display: flex; justify-content: space-between; }
+  .foot { position: absolute; left: 24px; right: 24px; bottom: 6px; height: 20px; font-size: 14px; font-weight: 600; color: #555; display: flex; justify-content: space-between; }
   .err { color: #000; font-weight: 800; }
 
-  /* ---- landscape (?land=1): 800x600, rendered sideways and rotated by render.py ---- */
+  /* portrait 600x800 */
+  .ag { left: 24px; right: 24px; top: 120px; } .crs { left: 24px; width: 276px; top: 560px; } .shop { left: 336px; right: 24px; top: 528px; }
+  /* landscape (?land=1): 800x600, rendered sideways and rotated by render.py */
   body.land, html.land { width: 800px; height: 600px; }
-  body.land .top { left: 26px; right: 26px; top: 16px; height: 100px; }
-  body.land .date { font-size: 58px; }
-  body.land .dow { font-size: 26px; }
-  body.land .wx .t { font-size: 58px; }
-  body.land .hero { left: 18px; right: auto; width: 470px; top: 128px; height: 120px; padding: 14px 20px; }
-  body.land .hero .h { font-size: 34px; }
-  body.land .hero .em { font-size: 50px; }
-  body.land .ag { left: 24px; right: auto; width: 466px; top: 262px; }
-  body.land .ag .r { font-size: 23px; height: 44px; }
-  body.land .ag .tg { width: 78px; }
-  body.land .ag .msg { padding-top: 40px; font-size: 28px; }
-  body.land .fam { left: auto; right: 18px; top: 118px; width: 280px; height: 220px; }
-  body.land .rings { right: 18px; top: 344px; width: 280px; height: 140px; justify-content: center; }
-  body.land .wo { left: 18px; right: 18px; bottom: 30px; height: 64px; }
+  body.land .ag { right: auto; width: 470px; top: 118px; } body.land .crs { left: auto; right: 26px; width: 272px; top: 124px; } body.land .shop { left: 526px; right: 20px; top: 270px; }
 </style>
 </head>
 <body>
@@ -105,16 +83,15 @@
     <div><div class="dow js-dow"></div><div class="date js-date"></div></div>
     <div class="wx js-wx"></div>
   </div>
-  <div class="hero js-hero"></div>
   <div class="ag js-ag"></div>
-  <div class="fam js-fam"></div>
-  <div class="rings js-rings"></div>
-  <div class="wo js-wo"></div>
+  <div class="crs js-crs"></div>
+  <div class="shop js-shop"></div>
+  <div class="up js-up"></div>
   <div class="foot"><span class="js-note"></span><span class="tn js-upd"></span></div>
 
 <script>
 (function () {
-  const BUILD = 'kindle-20261228-private1';
+  const BUILD = 'kindle-20270101-paper1';
   if (new URLSearchParams(location.search).get('land') === '1') { document.documentElement.classList.add('land'); document.body.classList.add('land'); }
   // Personal settings (names, home area, usual times, place names, goals) are NOT in this public file.
   // They live in the private Sheet (Settings row "panel_config") and arrive with the keyed data as `panel`.
@@ -124,6 +101,7 @@
   const DEMO = qs.get('demo') === '1' || !cfg.api || !cfg.key;
   const AT = /^(\d{1,2}):(\d{2})$/.exec(qs.get('at') || '');
   const clockNow = () => { const d = new Date(); if (AT) d.setHours(+AT[1], +AT[2], 0, 0); return d; };
+  const EVE = () => clockNow().getHours() >= 18;   // evening edition
   const $ = s => document.querySelector(s);
   const set = (s, html) => { const el = $(s); if (el) el.innerHTML = html; };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -220,51 +198,19 @@
     return groups.sort((a, b) => (a.pri - b.pri) || (a.days - b.days)).slice(0, 3);   // P1 first, then P2, then P3; at most three rings
   }
 
-  // ---------- Workout thumbnails: one round picture per exercise (img/ex/<Liftin exerciseID>.png), 4-5 per day, then the incline treadmill in place of the Zone 2 block that ends every day ----------
-  const EX_V = 4;   // bump when an image is replaced, so tablets fetch the new one
-  const DAY_EX = {   // Liftin program "Engine First — 3 Day" (Dec 2026): 3 lifting days, each followed by a Zone 2 day; only the first exercise is shown
-    1: ['hack_squat', 'incline_dumbbell_press', 'leg_extensions', 'machine_seated_row', 'lateral_raise_cable', 'standing_calf_raise', 'triceps_rope_pushdown', 'incline_treadmill'],   // 1 — Quads + Push
-    2: ['incline_treadmill'],                                                                                                                                         // Zone 2 — 40 min
-    3: ['romanian_deadlift_dumbbell', 'pull_up_weighted', 'lying_leg_curls', 'incline_dumbbell_curl', 'lateral_raise_cable', 'seated_calf_raise', 'incline_treadmill'],  // 2 — Hinge + Pull
-    4: ['incline_treadmill'],                                                                                                                                         // Zone 2 — 40 min
-    5: ['barbell_hip_thrust', 'lat_pulldown', 'incline_dumbbell_press', 'leg_extensions', 'biceps_cable_curl', 'cable_overhead_triceps_extension', 'standing_calf_raise', 'incline_treadmill'],   // 3 — Glutes + Upper
-    6: ['incline_treadmill'],                                                                                                                                         // Zone 2 — 50 min (outdoor OK)
-  };
-  // which session is it? "Day N" in the title wins; otherwise a keyword from the Liftin routine name
-  function workoutDay(t) {
-    t = String(t || ''); const m = /\bday\s*([1-6])\b/i.exec(t); if (m) return +m[1];
-    if (/hack squat|quads/i.test(t)) return 1; if (/\brdl\b|hinge|romanian/i.test(t)) return 3; if (/hip thrust|glutes/i.test(t)) return 5;
-    if (/zone\s*2/i.test(t)) return /50/.test(t) ? 6 : 2;
-    return 0;
-  }
-  // an explicit list from the backend (w.ex, Liftin exerciseIDs) wins over the table, so the same code can go dynamic later
-  const workoutIds = w => w ? ((Array.isArray(w.ex) && w.ex.length ? w.ex : DAY_EX[workoutDay(w.title)]) || []) : [];
-
   const panel = () => P;
-  const personCfg = who => (panel().people || {})[String(who || '').toLowerCase()] || {};
-  const keyOf = who => personCfg(who).k || String(who || '').toLowerCase();   // neutral key: me, adult2, kid1, kid2
-  const rx = s => { try { return new RegExp(s, 'i'); } catch (e) { return /$^/; } };
-  const PLACE_MAP = [
-    [/(grandma|granny|nani|ammamma)/i, '👵🏽'], [/^\s*(mom|mum|amma)\b/i, '👩🏽'], [/^\s*(dad|papa|nanna)\b/i, '👨🏽'],
-    [/\bhome\b/i, '🏠'], [/\b(school|campus)\b/i, '👨🏽‍🏫'], [/(coaching|tuition|academy|institute|class)/i, '📚'],
-    [/\b(office|work)\b/i, '💼'], [/\b(gym|fitness)\b/i, '🏋️'], [/(hospital|clinic|doctor)/i, '🏥'],
-    [/(mall|market|shop)/i, '🛍️'], [/airport/i, '✈️'],
-  ];
-  const placeEmoji = p => { for (const [s, e] of panel().places || []) if (rx(s).test(p)) return e; for (const [re, e] of PLACE_MAP) if (re.test(p)) return e; return '📍'; };
-  // 24-hour time
-
-  const CD_ALERT_DAYS = 3;
 
   // long-range goals (same as pad5): the ring FILLS as the journey progresses; dates are ESTIMATES until the official schedules are out; they come from panel_config
+  const GOAL_START = 500;
   function goalsHtml(now) {
     const d0 = new Date(now); d0.setHours(0, 0, 0, 0);
     const day = s => new Date(s + 'T00:00:00').getTime(), R = 27, C = 2 * Math.PI * R;
     const h = (panel().goals || []).map(g => {
-      const n = Math.round((day(g.d) - d0) / 864e5); if (n < 0) return '';
+      const n = Math.round((day(g.d) - d0) / 864e5); if (n < 0 || n > GOAL_START) return '';   // hidden until 500 days are left, as on pad5
       const p = Math.min(1, Math.max(0, (d0 - day(g.from)) / (day(g.d) - day(g.from))));
       return `<div class="gl"><div class="gr"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="#ccc" stroke-width="6"/>` +
         `<circle cx="32" cy="32" r="${R}" fill="none" stroke="#555" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>` +
-        `<span class="gk">${g.k}</span></div><span class="gn tn">${n}</span></div>`;
+        `<span class="gk">${g.k}</span></div><span class="gn tn">${n}<small> ${n === 1 ? 'day' : 'days'}</small></span></div>`;
     }).join('');
     return h ? `<div class="gls">${h}</div>` : '';
   }
@@ -278,13 +224,12 @@
     return {
       today: [ev('School bus', 8, 0, 30, 'Asha'), ev('Client review', 10, 30, 60, 'Me'), ev('Piano', 16, 30, 60, 'Asha'), ev('Diwali dinner', 19, 30, 90, 'All'), { title: '!! Pay internet bill', allDay: true, start: base.getTime(), end: base.getTime() + 864e5, who: 'Me' }],
       tomorrow: [ev('Weekly test', 7, 0, 60, 'Asha', 1)],
-      tasks: { today: [], tomorrow: ['Gas cylinder booking'], soon: [], open: [] }, todos: [], shopping: ['Curd', 'Bananas'],
+      tasks: { today: [], tomorrow: ['Gas cylinder booking'], soon: [], open: [] }, todos: [], shopping: ['Curd', 'Bananas', 'Coriander', 'Toor dal', 'Dish soap', 'Eggs', 'Bread'],
       countdowns: [{ label: 'Diwali', days: 1 }, { label: '! Asha · Science test', days: 9 }, { label: 'Nila · Maths test', days: 4 }],
       workout: { title: 'Quads + Push (Day 1)' }, pack: 'Hall ticket',
-      panel: { lat: 28.61, lon: 77.21, people: { parent: { k: 'me' }, partner: { k: 'adult2', away: '👩🏽‍💻' }, asha: { k: 'kid1', driveH: 1 }, nila: { k: 'kid2' } }, places: [],
+      panel: { lat: 28.61, lon: 77.21, dreams: [{ who: 'kid1', k: 'ONE', fx: 'orbit', img: [] }, { who: 'kid2', k: 'TWO', fx: 'gear', img: [] }],
         goals: [{ k: 'EX1', d: '2027-06-01', from: '2026-06-01', c: '#7FD6C4' }, { k: 'EX2', d: '2029-01-01', from: '2026-06-01', c: '#AEB8FF' }] },
       due: qs.get('due') ? [{ id: 2, item: 'Gas cylinder', emoji: '🔥', days: 0, lead: 3 }, { id: 3, item: 'RO filter', emoji: '💧', days: 2, lead: 3 }, { id: 4, item: 'Car service', emoji: '🚗', days: 40, lead: 7 }] : [],
-      presence: qs.get('fam') ? [{ who: 'Parent', place: 'Office', event: 'arrive', at: base.getTime() + 9.4 * 3600e3 }, (qs.get('drive') ? { who: 'Partner', place: 'Driving', event: 'arrive', at: clockNow().getTime() - 12 * 60e3 } : { who: 'Partner', place: 'Home', event: 'arrive', at: base.getTime() + 8 * 3600e3 }), { who: 'Asha', place: 'School', event: 'arrive', at: base.getTime() + 10 * 3600e3 }, { who: 'Nila', place: 'Home', event: 'leave', at: clockNow().getTime() - 20 * 60e3 }] : [],
     };
   }
   const sampleWx = () => ({ temp: 29, code: 1, day: 1, hi: 31, lo: 18, rain: 10, aqi: 132 });
@@ -301,8 +246,9 @@
     const out = {}, LAT = P.lat, LON = P.lon;
     if (!LAT || !LON) return out;
     try {
-      const f = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=1`).then(r => r.json());
-      Object.assign(out, { temp: Math.round(f.current.temperature_2m), code: f.current.weather_code, day: f.current.is_day, hi: Math.round(f.daily.temperature_2m_max[0]), lo: Math.round(f.daily.temperature_2m_min[0]), rain: f.daily.precipitation_probability_max[0] ?? 0 });
+      const f = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=2`).then(r => r.json());
+      const k = EVE() ? 1 : 0;   // the evening edition shows tomorrow's weather
+      Object.assign(out, { code: f.daily.weather_code[k], hi: Math.round(f.daily.temperature_2m_max[k]), lo: Math.round(f.daily.temperature_2m_min[k]), rain: f.daily.precipitation_probability_max[k] ?? 0 });
     } catch (e) {}
     try {
       const a = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LAT}&longitude=${LON}&hourly=pm2_5,pm10&past_days=1&forecast_days=1&timezone=Asia%2FKolkata`).then(r => r.json());
@@ -319,103 +265,64 @@
   const t12 = ms => { const d = new Date(ms); const h = d.getHours() % 12 || 12, m = d.getMinutes(); return `${h}${m ? ':' + String(m).padStart(2, '0') : ''}${d.getHours() < 12 ? 'am' : 'pm'}`; };
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+  const FACE = { kid1: 'icons/kid1.png?v=1', kid2: 'icons/kid2.png?v=1' };
+  const thumb = id => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w720`;   // 720 = the pictures' own size; smaller sizes lose their transparency
+  // panel_config.dreams, same layers as pad5 (orbit: base, ribbons, front; gear: base, gear, flower, front), without movement
+  function crestHtml(g) {
+    const im = g.img || [], pic = i => `<img src="${thumb(im[i])}" alt="" onerror="this.closest('.cr').classList.add('noimg')">`;
+    const mid = !im.length ? '' : g.fx === 'gear' ? pic(0) + `<div class="cdisc">${pic(1)}${pic(2)}<div class="cup">${pic(3)}</div></div>` : pic(0) + pic(1) + `<div class="cdisc"><div class="cup">${pic(2)}</div></div>`;
+    return `<div class="orb"><div class="cr ${g.fx === 'gear' ? 'gear' : 'orbit'}${im.length ? '' : ' noimg'}">${mid}<span class="clb">${esc(g.k)}</span></div>${FACE[g.who] ? `<img src="${FACE[g.who]}" alt="">` : ''}</div>`;
+  }
+
   function render(data, wx) {
-    const now = clockNow(), nowMs = now.getTime();
+    const now = clockNow(), eve = EVE(), land = document.body.classList.contains('land');
     set('.js-dow', DAYS[now.getDay()]);
     set('.js-date', `${now.getDate()} ${MON[now.getMonth()]}`);
 
-    // weather: temperature, then only what matters (rain chance >= 40 %, AQI)
-    if (wx && wx.temp != null) {
-      const bits = [`${wx.hi}° / ${wx.lo}°`];
+    // weather for the whole day (tomorrow's in the evening): high / low, then rain >= 40 % and AQI
+    if (wx && wx.hi != null) {
+      const bits = [];
+      if (eve) bits.push('Tomorrow');
       if (wx.rain >= 40) bits.push(`☔ ${wx.rain}%`);
-      if (wx.aqi != null) bits.push(wx.aqi > 100 ? `<b>AQI ${wx.aqi}</b>` : `AQI ${wx.aqi}`);
-      set('.js-wx', `<div class="t"><span class="em">${wxEmoji(wx.code, wx.day)}</span><span class="tn">${wx.temp}°</span></div><div class="s tn">${bits.join(' · ')}</div>`);
+      if (wx.aqi != null && !eve) bits.push(wx.aqi > 100 ? `<b>AQI ${wx.aqi}</b>` : `AQI ${wx.aqi}`);
+      set('.js-wx', `<div class="t"><span class="em">${wxEmoji(wx.code, 1)}</span><span class="tn">${wx.hi}° <small>${wx.lo}°</small></span></div><div class="s tn">${bits.join(' · ')}</div>`);
     }
 
-    // hero: happening now, else the next timed event today, else tomorrow's first, else the top countdown
-    const timed = (data.today || []).filter(e => !e.allDay);
-    const live = timed.find(e => e.start <= nowMs && e.end > nowMs), nxt = timed.find(e => e.start > nowMs);
-    let hero = null;
-    if (live) hero = { e: live, meta: `Now · till ${t12(live.end)}` };
-    else if (nxt) { const mins = Math.round((nxt.start - nowMs) / 60e3); hero = { e: nxt, meta: mins <= 60 ? `In ${mins} min` : t12(nxt.start) }; }
-    else { const tm = (data.tomorrow || []).find(e => !e.allDay); if (tm) hero = { e: tm, meta: `Tomorrow · ${t12(tm.start)}` }; }
-    let heroCd = null;
-    if (!hero) {
-      const c = (data.countdowns || []).filter(cdShow).sort((a, b) => ((a.pri ?? 3) - (b.pri ?? 3)) || (a.days - b.days))[0];
-      if (c) {
-        const cands = (data.countdowns || []).filter(cdShow);
-        const same = c.pri === 1 ? cands.filter(x => x.pri === 1 && x.days === c.days) : [c];   // two P1s on one date share the hero: "A / B"
-        const titles = [...new Set(same.map(x => splitWho(x.label).title))];
-        heroCd = same; hero = { e: { title: titles.join(' / ') }, meta: c.days === 0 ? 'Today' : c.days === 1 ? 'Tomorrow' : `In ${c.days} days` };
-      }
-    }
-    if (!hero) hero = { e: { title: data.message || 'A quiet day' }, meta: '' };
-    const he = emojiFor(hero.e.title);
-    set('.js-hero', `${he ? `<span class="em">${he}</span>` : ''}<div class="w">${hero.meta ? `<div class="m tn">${esc(hero.meta)}</div>` : ''}<div class="h">${esc(hero.e.title)}</div></div>`);
-
-    // agenda: rest of today (timed, after the hero), today's reminders, then tomorrow; at most 4 lines, P1 first among reminders
-    const rows = [];
-    timed.filter(e => e !== hero.e && e.start > nowMs).forEach(e => rows.push({ k: 0, tm: t12(e.start), t: e.title }));
-    const rem = [];
+    // today: every timed event with its clock time (evening edition: only what ends after 18:00), then reminders, P1 first
+    const at18 = new Date(now).setHours(18, 0, 0, 0), evRow = e => ({ tm: t12(e.start), t: e.title, pri: e.pri });
+    const one = [], two = [], rem = [], urgent = [];
+    (data.today || []).filter(e => !e.allDay && e.time !== 'Gym' && (!eve || e.end > at18)).sort((a, b) => a.start - b.start).forEach(e => one.push(evRow(e)));
     (data.today || []).filter(e => e.allDay).forEach(e => rem.push({ pri: e.pri, t: e.title }));
     [...(data.tasks?.today || []), ...(data.tasks?.open || []), ...(data.todos || [])].forEach(t => rem.push({ pri: prioOf(t), t: stripPrio(t) }));
-    // household due list (Due tab): shown from `lead` days before (default 3); overdue and due-today count as P1
+    // household due list (Due tab): from `lead` days before (default 3)
+    const dueDay = n => { const d = new Date(now); d.setDate(d.getDate() + n); return dayAbbr(d); };
     (data.due || []).filter(d => d && d.item && d.days != null && d.days <= (d.lead ?? 3)).forEach(d =>
-      rem.push({ pri: d.days <= 0 ? 1 : 2, t: d.item, em: d.emoji || '🔁', tg: d.days < 0 ? 'Late' : d.days === 0 ? 'Due' : `${d.days}d` }));
-    rem.sort((a, b) => a.pri - b.pri).forEach(x => rows.push({ k: 1, tg: x.tg || 'Today', t: x.t, pri: x.pri, em: x.em }));
-    (data.tomorrow || []).filter(e => e !== hero.e && e.time !== 'Gym').forEach(e => rows.push({ k: 2, tg: 'Tmrw', t: e.title, at: e.allDay ? '' : t12(e.start) }));
-    if (data.pack) rows.push({ k: 2, tg: 'Tmrw', t: 'Pack ' + data.pack, em: '🧳' });
-    (data.tasks?.tomorrow || []).forEach(t => rows.push({ k: 2, tg: 'Tmrw', t: stripPrio(t) }));
-    const shownNorm = (heroCd ? heroCd.map(x => x.label) : [hero.e.title]).map(normLabel);
-    const list = rows.filter(r => !shownNorm.some(n => keyOk(n) && normLabel(r.t) === n)).slice(0, 4);
-    set('.js-ag', list.map(r => {
-      const lead = r.tm ? `<span class="tm tn">${esc(r.tm)}</span>` : `<span class="tg">${esc(r.tg)}</span>`;
-      const em = r.em || emojiFor(r.t);
-      return `<div class="r">${lead}<span class="em">${em}</span><span class="tx"${r.pri === 1 ? ' style="font-weight:800"' : ''}>${r.at ? `<span class="tn" style="font-weight:800">${esc(r.at)}</span> · ` : ''}${esc(r.t)}</span></div>`;
-    }).join('') || (data.message && hero.e.title !== data.message ? `<div class="msg">${esc(data.message)}</div>` : ''));
+      rem.push({ pri: d.days <= 0 ? 1 : 2, t: d.item, em: d.emoji || '🔁', tg: d.days < 0 ? 'Overdue' : d.days === 0 ? 'Due' : `By ${dueDay(d.days)}` }));
+    rem.sort((a, b) => a.pri - b.pri).forEach(x => x.pri === 1 ? urgent.push(x) : one.push(x));
+    one.unshift(...urgent);   // P1 reminders lead the list, so they are never cut off
+    (data.tomorrow || []).filter(e => e.time !== 'Gym').sort((a, b) => (a.allDay ? 1 : 0) - (b.allDay ? 1 : 0) || a.start - b.start).forEach(e => two.push(e.allDay ? { t: e.title, pri: e.pri } : evRow(e)));
+    if (data.pack) two.push({ t: 'Pack ' + data.pack, em: '🧳' });
+    (data.tasks?.tomorrow || []).forEach(t => two.push({ t: stripPrio(t), pri: prioOf(t) }));
+    const MAX = 8, n2 = Math.min(two.length, Math.max(eve ? 4 : 2, MAX - one.length)), n1 = Math.min(one.length, MAX - n2);
+    const row = r => `<div class="r${r.pri === 1 ? ' p1' : ''}">${r.tm ? `<span class="tm tn">${esc(r.tm)}</span>` : `<span class="tg">${esc(r.tg || '')}</span>`}<span class="em">${r.em || emojiFor(r.t) || '•'}</span><span class="tx">${esc(r.t)}</span></div>`;
+    const sec = (name, list, n) => `<div class="sec">${name}${list.length > n ? `<i>+${list.length - n} more</i>` : ''}</div>` + (n ? list.slice(0, n).map(row).join('') : `<div class="msg">${esc(data.message || 'Nothing planned')}</div>`);
+    set('.js-ag', sec(eve ? 'Tonight' : 'Today', one, n1) + (two.length ? sec('Tomorrow', two, n2) : ''));
 
-    // countdown rings: same clusters as pad5 (P1 30 days, P2 10, P3 5; max 3), skipping the one in the hero
-    const base = [hero.e.title, ...list.map(r => r.t)].map(t => ({ norm: normLabel(t), days: 0 })).filter(x => keyOk(x.norm));
-    const cl = countdownClusters(data.countdowns, heroCd ? heroCd.map(x => ({ norm: normLabel(x.label), days: x.days })) : base);
-    const R = 36, C = 2 * Math.PI * R;
-    set('.js-rings', cl.map(g => {
-      const fill = Math.max(0, Math.min(1, 1 - g.days / 30)), bold = g.days <= CD_ALERT_DAYS;
-      let lab = g.names.map(n => n.title).join(' · ');
-      return `<div class="ring"><div class="rg"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${R}" fill="${bold ? '#000' : 'none'}" stroke="#bbb" stroke-width="7"/>` +
-        (fill > .01 ? `<circle cx="42" cy="42" r="${R}" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * fill).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)"/>` : '') +
-        `</svg><div class="rn tn${g.days === 0 ? ' sm' : ''}" style="color:${bold ? '#fff' : '#000'}">${g.days === 0 ? 'today' : g.days}</div></div><div class="rl">${esc(lab)}</div></div>`;
-    }).join(''));
+    set('.js-crs', (panel().dreams || []).map(crestHtml).join(''));
 
-    // family: fixed 2x2 (adults / kids); thick ring = at home; badge = place; time = since when (24 h)
-    const SLOT = { me: [1, 1], adult2: [1, 2], kid1: [2, 1], kid2: [2, 2] };
-    const FACE = { me: 'icons/me.png?v=1', adult2: 'icons/adult2.png?v=1', kid1: 'icons/kid1.png?v=1', kid2: 'icons/kid2.png?v=1' };
-    const pres = (data.presence || []).filter(x => x && x.who && x.place);
-    set('.js-fam', pres.map(x => {
-      const pc = personCfg(x.who), key = keyOf(x.who);
-      const isHome = /\bhome\b/i.test(x.place), moving = x.event === 'leave';
-      const ageH = x.at ? (nowMs - x.at) / 3600e3 : 99, stale = moving && !isHome && ageH > 12, atHome = isHome && !moving;
-      const driving = /\bdriving\b/i.test(x.place) && !moving && ageH < (pc.driveH || 1.5);   // CarPlay connected (Shortcut); expires after 90 min unless set per person
-      const badge = stale ? '·' : driving ? '🚗' : pc.away && !atHome ? pc.away : atHome ? '🏠' : moving && isHome ? '🚗' : placeEmoji(x.place);
-      const when = x.at && !stale && !atHome ? hm24(new Date(x.at)) : '';
-      const s = SLOT[key], pos = s ? `grid-row:${s[0]};grid-column:${s[1]};` : '';
-      const face = FACE[key] ? `<img src="${FACE[key]}" alt="">` : esc(String(x.who)[0]);
-      return `<div class="pp${stale ? ' stale' : ''}" style="${pos}"><div class="av${atHome ? ' home' : ''}">${face}<span class="bd em">${badge}</span></div><div class="when tn">${when}</div></div>`;
-    }).join(''));
-
-    // bottom strip (kitchen view, 25 Nov): goals on the left, the shopping list on the right. The workout lives on the desk Pad only.
-    // items a reminder already covers are left out, as on pad5; the list is cut to what fits and the rest is counted (+N)
+    // shopping: items a reminder already covers are left out, as on pad5
     const flat = x => String(x).toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
     const covered = [...(data.tasks?.today || []), ...(data.tasks?.open || []), ...(data.tasks?.soon || []), ...(data.tasks?.tomorrow || []), ...(data.todos || [])].map(flat);
     const shop = (data.shopping || []).map(stripPrio).filter(it => { const n = flat(it); return n && (n.length < 3 || !covered.some(c => c.includes(n))); });
-    const SHOP_CHARS = document.body.classList.contains('land') ? 34 : 18;
-    let take = 0, len = 0;
-    while (take < shop.length && (take === 0 || len + shop[take].length + 3 <= SHOP_CHARS)) { len += shop[take].length + 3; take++; }
-    const shopHtml = shop.length ? `<div class="shop"><span class="em">🛒</span><span class="sx">${esc(shop.slice(0, take).join(' · '))}</span>${shop.length > take ? `<span class="sm tn">+${shop.length - take}</span>` : ''}</div>` : '';
-    const strip = goalsHtml(now) + shopHtml;
-    set('.js-wo', strip);
-    if (!strip) $('.js-wo').style.borderTop = '0';
+    const SMAX = land ? 6 : 4, cutS = shop.length > SMAX ? SMAX - 1 : shop.length;
+    if (shop.length) set('.js-shop', `<div class="sec">🛒 Shopping</div><ul>${shop.slice(0, cutS).map(x => `<li>${esc(x)}</li>`).join('')}${shop.length > cutS ? `<li class="more">+${shop.length - cutS} more</li>` : ''}</ul>`);
 
-    set('.js-upd', `updated ${hm24(now)}`);
+    // coming up: same priority windows as pad5, shown as dates; today's and tomorrow's are already in the lists
+    const shown = [...one, ...two].map(r => ({ norm: normLabel(r.t) })).filter(x => keyOk(x.norm));
+    const cl = countdownClusters((data.countdowns || []).filter(c => c.days >= 2), shown).sort((a, b) => a.days - b.days).slice(0, land ? 3 : 2);
+    set('.js-up', cl.map(g => { const d = new Date(now); d.setDate(d.getDate() + g.days); return `<div class="ci"><div class="cd tn"><b>${dayAbbr(d)}</b><span>${d.getDate()}</span></div><span class="ct">${esc(g.names.map(n => n.title).join(' · '))}</span></div>`; }).join('') + goalsHtml(now));
+
+    set('.js-upd', `as of ${hm24(now)}`);
   }
 
   // the screenshot job waits for window.__ready (and for images to load)
