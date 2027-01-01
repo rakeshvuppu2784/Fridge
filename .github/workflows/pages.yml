@@ -1,5 +1,8 @@
 # Publishes the whole site to GitHub Pages, plus the Kindle panel image.
-# Runs on every push to main (so pad5/gym updates go live as before) and every 15 min from 05:37 to 00:22 IST.
+# Runs on every push to main (so pad5/gym updates go live as before) and about every 30 min.
+# GitHub skips most scheduled runs (3-4 a day in Dec 2026), so the job `next` keeps time instead: it waits in the
+# `kindle-timer` environment (25-min wait timer, set in Settings > Environments; uses no runner), then starts the next run.
+# The cron stays as a safety net: if the chain ever breaks, the next scheduled run (or any push) restarts it.
 # The Kindle image goes to k/<KINDLE_TOKEN>.png, which exists only in the deployed site, never in the repo.
 # Secrets used: DASH_API (Apps Script exec URL), DASH_KEY (dashboard key), KINDLE_TOKEN (random file name).
 name: Publish site + Kindle image
@@ -17,13 +20,12 @@ permissions:
   id-token: write
   actions: write          # to keep the schedule from being auto-disabled after 60 quiet days
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   publish:
     runs-on: ubuntu-latest
+    concurrency:            # on this job only, so the timer below never holds up a push
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -74,3 +76,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/pages.yml/enable" || true
+
+  next:
+    runs-on: ubuntu-latest
+    environment: kindle-timer
+    permissions:
+      actions: write
+    timeout-minutes: 15
+    steps:
+      - name: Start the next build just before the Kindle downloads (:05 and :35 IST)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          newest() { gh api "repos/$REPO/actions/workflows/pages.yml/runs?branch=main&per_page=1" --jq '.workflow_runs[0].run_number'; }
+          # if GitHub's API hiccups, n is empty and the chain carries on
+          superseded() { n=$(newest || true); [ -n "$n" ] && [ "$n" != "$GITHUB_RUN_NUMBER" ] && echo "run $n keeps time now"; }
+          # only the newest run continues the chain, so pushes and scheduled runs never create a second one
+          superseded && exit 0
+          m=$((10#$(date -u +%M))); s=$((10#$(date -u +%S)))
+          left=$(( ( (27 - m % 30 + 30) % 30 ) * 60 - s ))      # IST is UTC+5:30, so :27/:57 match in both
+          if [ "$left" -gt 0 ] && [ "$left" -le 480 ]; then sleep "$left"; fi
+          superseded && exit 0
+          for i in 1 2 3; do gh workflow run pages.yml -R "$REPO" --ref main && exit 0; sleep 20; done
+          exit 1
